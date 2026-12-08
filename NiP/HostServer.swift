@@ -113,13 +113,11 @@ final class HostServer {
         "ja-JP": 5
     ]
 
-    /// Spieler, deren Antwort/Stimme die Automatik abwartet.
-    /// Die Spielleitung selbst (`*Name`) blockiert den Ablauf nicht – sie kann
-    /// immer über „Weiter" schieben. Sind nur Host-Spieler da, zählen sie doch.
+    /// Alle aktiven Mitspieler (ohne Admin-Socket), auf deren Antwort/Stimme/Bestätigung
+    /// die Automatik wartet. Spielt die Spielleitung (`*Name`) mit, zählt sie ganz normal mit;
+    /// falls jemand hängt, kann die Leitung jederzeit über „Weiter“ schieben.
     private func gatingPlayers() -> [Player] {
-        let all = players.values.filter { !$0.offline && $0.id != adminID }
-        let guests = all.filter { !$0.name.hasPrefix("*") }
-        return guests.isEmpty ? all : guests
+        players.values.filter { !$0.offline && $0.id != adminID }
     }
 
     /// Alle Gating-Spieler, die in dieser Runde tatsächlich antworten oder abstimmen müssen
@@ -2135,7 +2133,7 @@ final class HostServer {
 
         // Keine Lügen (alle haben die echte Antwort getippt) → direkt Ergebnis.
         if answers.isEmpty {
-            if !realAnswer.isEmpty, !currentArea.lowercased().contains("activity") {
+            if !realAnswer.isEmpty {
                 answersFinalized = true
                 presentResults()
             }

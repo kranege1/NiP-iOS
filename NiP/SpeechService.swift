@@ -519,12 +519,14 @@ final class SpeechService {
     }
 
     private func activateSession() {
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-            try session.setActive(true, options: [])
-        } catch {
-            // Ausgabe trotzdem versuchen.
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+                try session.setActive(true, options: [])
+            } catch {
+                // Ausgabe trotzdem versuchen.
+            }
         }
     }
 }

@@ -271,8 +271,17 @@ final class GameFlowTests: XCTestCase {
             "Reconnect-Screen in .results darf kein veraltetes votingStarted erhalten"
         )
 
-        // Max schließt das Ergebnis-Overlay ("ackResults") -> Runde 2 muss automatisch starten
+        // Max schließt das Ergebnis-Overlay ("ackResults") -> darf noch NICHT starten,
+        // solange *Hias noch nicht bestätigt hat.
         try await webPlayer.emit("ackResults")
+        try await Task.sleep(nanoseconds: 400_000_000)
+        XCTAssertFalse(
+            screen.eventsSnapshot(from: screenCursor).contains { $0.name == "questionSent" },
+            "Runde 2 darf erst starten, wenn alle (auch *Hias) bestätigt haben"
+        )
+
+        // Jetzt bestätigt auch *Hias -> Runde 2 startet automatisch
+        try await hostPlayer.emit("ackResults")
         let (q2Screen, nextScreen2) = try await screen.waitForEvent("questionSent", from: screenCursor, timeout: 6.0)
         screenCursor = nextScreen2
         let q2Text = q2Screen.firstDict?["question"] as? String ?? ""
@@ -285,12 +294,15 @@ final class GameFlowTests: XCTestCase {
         let (voteStart2, afterVoteStart2) = try await screen.waitForEvent("votingStarted", from: screenCursor)
         screenCursor = afterVoteStart2
         let options2 = voteStart2.firstDict?["lettered"] as? [[String: Any]] ?? []
+        let hostLetter2 = try XCTUnwrap(options2.first?["letter"] as? String)
+        try await hostPlayer.emit("submitVote", hostLetter2)
         let maxOption2 = try XCTUnwrap(options2.first { ($0["text"] as? String) != "Eine Flechte" } ?? options2.first)
         try await webPlayer.emit("submitVote", try XCTUnwrap(maxOption2["letter"] as? String))
 
         _ = try await screen.waitForEvent("revealAnswers", from: screenCursor)
         screenCursor = screen.eventCount
         try await webPlayer.emit("ackResults")
+        try await hostPlayer.emit("ackResults")
 
         _ = try await screen.waitForEvent("gameOver", from: screenCursor, timeout: 6.0)
     }
@@ -329,5 +341,46 @@ final class GameFlowTests: XCTestCase {
             screen2.eventsSnapshot(from: beforeSpeak).contains { $0.name == "speak" },
             "In ACTIVITY darf während .question kein geheimer Begriff vorgelesen werden"
         )
+    }
+
+    func testActivityRoundDoesNotSkipVotingForWatchingHumanPlayer() async throws {
+        let screen = try await connectScreen()
+        let admin = TestWSClient(url: wsURL(query: "admin=1"), session: session)
+        try await admin.emit("adminConnect")
+        _ = try await admin.waitForEvent("adminJoined")
+
+        let hostPlayer = try await connectPlayer(name: "*Hias", id: "host-act")
+        let webPlayer = try await connectPlayer(name: "Max", id: "web-act")
+        try await admin.emit("setBots", 1)
+
+        var screenCursor = screen.eventCount
+        _ = try await getJSON("api/autoplay/start?areas=ACTIVITY&rounds=1")
+
+        let (qEvent, nextCursor) = try await screen.waitForEvent("questionSent", from: screenCursor)
+        screenCursor = nextCursor
+        let activeDict = try XCTUnwrap(qEvent.firstDict?["activityPlayer"] as? [String: Any])
+        let activeName = try XCTUnwrap(activeDict["name"] as? String)
+        let watcher = (activeName == "*Hias") ? webPlayer : hostPlayer
+
+        // Nur der zuschauende Mensch (+ Bot) antwortet
+        try await watcher.emit("submitAnswer", "Eine kreative Antwort")
+
+        let (voteStart, afterVoteStart) = try await screen.waitForEvent("votingStarted", from: screenCursor)
+        screenCursor = afterVoteStart
+        let options = voteStart.firstDict?["lettered"] as? [[String: Any]] ?? []
+        XCTAssertGreaterThanOrEqual(options.count, 2)
+
+        // Lange genug warten, damit der Bot abstimmt (1.0–2.5s):
+        // Abstimmung darf trotzdem NICHT beendet sein, bevor der zuschauende Mensch abstimmt!
+        try await Task.sleep(nanoseconds: 2_800_000_000)
+        XCTAssertFalse(
+            screen.eventsSnapshot(from: screenCursor).contains { $0.name == "revealAnswers" },
+            "Abstimmung darf in ACTIVITY nach Bot-Stimme nicht für zuschauende Spieler übersprungen werden"
+        )
+
+        let pick = try XCTUnwrap(options.first { ($0["text"] as? String) != "Eine kreative Antwort" } ?? options.first)
+        try await watcher.emit("submitVote", try XCTUnwrap(pick["letter"] as? String))
+
+        _ = try await screen.waitForEvent("revealAnswers", from: screenCursor)
     }
 }

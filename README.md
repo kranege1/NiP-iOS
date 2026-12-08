@@ -426,9 +426,9 @@ deutlich hörbar.
 
 ## Automatik ohne Timer
 
-Die Automatik schaltet **sofort** weiter, sobald alle **Gäste/Bots** geantwortet/
-gestimmt bzw. das Ergebnis bestätigt haben. Die Spielleitung selbst (`*Name`)
-blockiert den Ablauf nicht. Es gibt **keine Sicherheits-Timer**: Hängt etwas
+Die Automatik schaltet **sofort** weiter, sobald alle **online Mitspieler**
+(inkl. einer mitspielenden Spielleitung `*Name`) und Bots geantwortet/gestimmt
+bzw. das Ergebnis bestätigt haben. Es gibt **keine Sicherheits-Timer**: Hängt etwas
 (z. B. ein Gast ist weg), drückt die Leitung einfach **„Weiter"**.
 
 ## Antwort-Prüfung (Dubletten & richtige Antwort)
@@ -500,7 +500,7 @@ Sobald die Ergebnisse feststehen und Punkte vergeben sind, zeigt der Screen
 **beides in einem Overlay**: oben die **Ergebnistabelle** mit den Spalten
 `#` · `Antwort` · `Geschrieben` · `Getippt` (auf schmalen Geräten als zwei Zeilen
 mit „Geschrieben:/Getippt:"-Labels). Die echte Antwort ist grün hinterlegt und mit
-**„✔ RICHTIG"** markiert; Bots erscheinen als „#Name (Bot)". Antworten stehen in
+**„✔ RICHTIG"** markiert; Bots erscheinen als „#Name". Antworten stehen in
 großer Schrift, die Frage wird beim Erscheinen animiert vergrößert, und die
 Punkteliste schrumpft 3 s nach dem letzten Einschlag. Namen in „Getippt" haben die
 Spielerfarbe. Wer die echte Antwort direkt getippt hat, erscheint unter der Tabelle

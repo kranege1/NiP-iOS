@@ -1146,15 +1146,15 @@ if (reloadBtn) {
     var style = document.createElement('style');
     style.id = 'nip-table-styles';
     style.textContent = [
-      '.nip-thead{display:grid;grid-template-columns:26px minmax(0,1fr) 132px 148px;column-gap:10px;',
-      'padding:0 10px 5px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:6px;}',
-      '.nip-th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.55);font-weight:800}',
-      '.nip-trow{display:grid;grid-template-columns:26px minmax(0,1fr) 132px 148px;column-gap:10px;',
-      'align-items:center;padding:6px 10px;border-radius:10px;margin-bottom:3px;}',
-      '.nip-tletter{font-weight:900;font-size:clamp(15px,2.3vw,19px)}',
-      '.nip-tanswer{font-size:clamp(15px,2.5vw,21px);line-height:1.3;overflow-wrap:anywhere;min-width:0;font-weight:600;}',
-      '.nip-tauthor{font-size:clamp(11px,1.8vw,14px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
-      '.nip-tvoters{font-size:clamp(10px,1.7vw,13px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.nip-thead{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(150px,14vw) minmax(170px,16vw);column-gap:12px;',
+      'padding:0 12px 6px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:8px;}',
+      '.nip-th{font-size:clamp(12px,1.2vw,15px);text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.55);font-weight:800}',
+      '.nip-trow{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(150px,14vw) minmax(170px,16vw);column-gap:12px;',
+      'align-items:center;padding:8px 12px;border-radius:12px;margin-bottom:5px;}',
+      '.nip-tletter{font-weight:900;font-size:clamp(18px,2.5vw,26px)}',
+      '.nip-tanswer{font-size:clamp(18px,2.6vw,28px);line-height:1.28;overflow-wrap:anywhere;min-width:0;font-weight:600;}',
+      '.nip-tauthor{font-size:clamp(14px,1.8vw,20px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.nip-tvoters{font-size:clamp(13px,1.6vw,18px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
       '@media (max-width:760px){',
       '.nip-thead{grid-template-columns:22px minmax(0,1fr);}',
       '.nip-thead .nip-th:nth-child(3),.nip-thead .nip-th:nth-child(4){display:none;}',
@@ -1173,15 +1173,15 @@ if (reloadBtn) {
     ensureTableStyles();
 
     var wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative;z-index:2;width:min(900px,calc(100vw - 28px));' +
-      'box-sizing:border-box;margin-bottom:12px;padding:12px 14px;border-radius:16px;' +
+    wrap.style.cssText = 'position:relative;z-index:2;width:min(1360px,calc(100vw - 28px));' +
+      'box-sizing:border-box;margin-bottom:12px;padding:14px 18px;border-radius:18px;' +
       'background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);' +
       'overflow:hidden;';
     wrap.id = 'nip-results-wrap';
 
     var question = document.createElement('div');
     question.textContent = lastQuestionText || '';
-    question.style.cssText = 'font-size:clamp(18px,2.9vw,26px);font-weight:900;margin-bottom:12px;' +
+    question.style.cssText = 'font-size:clamp(22px,3.1vw,34px);font-weight:900;margin-bottom:14px;' +
       'color:rgba(255,255,255,.97);line-height:1.22;' +
       'animation:nipQuestionIn .55s cubic-bezier(.2,.9,.2,1) both;';
     wrap.appendChild(question);
@@ -1233,7 +1233,7 @@ if (reloadBtn) {
         authorEl.style.color = '#8ef0a4';
         authorEl.style.fontWeight = '800';
       } else if (submitter) {
-        authorEl.textContent = submitter + (submitter.indexOf('#') === 0 ? ' (Bot)' : '');
+        authorEl.textContent = submitter;
         authorEl.style.color = getColorForName(submitter);
         authorEl.style.fontWeight = '800';
       } else {
@@ -1274,8 +1274,8 @@ if (reloadBtn) {
   function buildGuesserNote() {
     if (!lastRealGuessers || !lastRealGuessers.length) { return null; }
     var note = document.createElement('div');
-    note.style.cssText = 'position:relative;z-index:2;width:min(900px,calc(100vw - 28px));' +
-      'box-sizing:border-box;margin:2px 0 10px;font-size:clamp(12px,1.9vw,15px);' +
+    note.style.cssText = 'position:relative;z-index:2;width:min(1360px,calc(100vw - 28px));' +
+      'box-sizing:border-box;margin:2px 0 10px;font-size:clamp(14px,2vw,19px);' +
       'color:rgba(255,255,255,.88);text-align:center;';
     note.appendChild(document.createTextNode('Richtig getippt: '));
     lastRealGuessers.forEach(function (name, i) {
@@ -1375,8 +1375,8 @@ if (reloadBtn) {
     var title = document.createElement('div');
     title.id = 'nip-score-title';
     title.textContent = 'Ergebnis & Punktestand';
-    title.style.cssText = 'position:relative;z-index:2;font-size:clamp(20px,3.4vw,30px);font-weight:900;' +
-      'letter-spacing:.5px;margin-bottom:10px;text-shadow:0 6px 30px rgba(255,212,121,.35);text-align:center;';
+    title.style.cssText = 'position:relative;z-index:2;font-size:clamp(24px,3.4vw,38px);font-weight:900;' +
+      'letter-spacing:.5px;margin-bottom:12px;text-shadow:0 6px 30px rgba(255,212,121,.35);text-align:center;';
     content.appendChild(title);
 
     // Ergebnisblock: Frage + Antworten mit Autoren und Wählern
@@ -1387,7 +1387,7 @@ if (reloadBtn) {
     if (guessNote) { content.appendChild(guessNote); }
 
     var list = document.createElement('div');
-    list.style.cssText = 'position:relative;z-index:2;width:min(760px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;';
+    list.style.cssText = 'position:relative;z-index:2;width:min(1160px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;';
     content.appendChild(list);
     lastListEl = list;
 
@@ -1498,7 +1498,7 @@ if (reloadBtn) {
     // Die Animation bleibt stehen, bis der Admin oder alle Spieler weiter sind.
     var hint = document.createElement('div');
     hint.textContent = 'Weiter, sobald alle bereit sind …';
-    hint.style.cssText = 'position:relative;z-index:2;margin-top:26px;font-size:15px;font-weight:600;' +
+    hint.style.cssText = 'position:relative;z-index:2;margin-top:14px;font-size:clamp(14px,1.6vw,19px);font-weight:600;' +
       'color:rgba(255,255,255,.55);letter-spacing:.3px;';
     overlay.appendChild(hint);
 
