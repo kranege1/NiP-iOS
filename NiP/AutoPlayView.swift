@@ -77,6 +77,10 @@ struct AutoPlayView: View {
 
     private var onlineCount: Int { monitor.players.filter(\.online).count }
 
+    private var humanOnlineCount: Int {
+        monitor.players.filter { $0.online && !$0.name.hasPrefix("#") }.count
+    }
+
     private func remove(_ player: PlayerStatus) {
         guard let base = host.baseURL else { return }
         var components = URLComponents(url: base.appendingPathComponent("api/player/remove"),
@@ -213,7 +217,11 @@ struct AutoPlayView: View {
             } header: {
                 Text("Spieler")
             } footer: {
-                Text("\(onlineCount) von \(monitor.players.count) verbunden. Die Bestätigung ist Pflicht, damit die Automatik nicht ohne Spieler startet.")
+                if onlineCount > 0 && humanOnlineCount == 0 {
+                    Text("Nur Bots aktiv – die Automatik wartet beim Start auf den ersten menschlichen Spieler.")
+                } else {
+                    Text("\(onlineCount) von \(monitor.players.count) verbunden. Die Bestätigung ist Pflicht, damit die Automatik nicht ohne Spieler startet.")
+                }
             }
 
             Section {
@@ -249,6 +257,7 @@ struct AutoPlayView: View {
         case "question": return "Frage läuft"
         case "voting": return "Abstimmung"
         case "results": return "Ergebnis"
+        case "lobby": return "Warte auf ersten Spieler …"
         default: return "Lobby"
         }
     }

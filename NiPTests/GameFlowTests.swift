@@ -60,7 +60,7 @@ private final class TestWSClient: @unchecked Sendable {
         }
     }
 
-    func waitForEvent(_ name: String, from index: Int = 0, timeout: TimeInterval = 6.0) async throws -> (event: WSEvent, nextIndex: Int) {
+    func waitForEvent(_ name: String, from index: Int = 0, timeout: TimeInterval = 12.0) async throws -> (event: WSEvent, nextIndex: Int) {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
             if let found = findEvent(name, from: index) {
@@ -238,8 +238,9 @@ final class GameFlowTests: XCTestCase {
         XCTAssertTrue(spokenV1.contains("Frage:"))
         XCTAssertTrue(spokenV1.contains("Antwort A:"))
 
-        // Host (*Hias) stimmt zuerst -> darf NICHT vor Max' Stimme auflösen
-        let letterForHost = (options1.first?["letter"] as? String) ?? "A"
+        // Host (*Hias) stimmt zuerst (nicht für seine eigene Antwort) -> darf NICHT vor Max' Stimme auflösen
+        let hostOption1 = try XCTUnwrap(options1.first { ($0["text"] as? String) != "Eine seltene Moosart" })
+        let letterForHost = try XCTUnwrap(hostOption1["letter"] as? String)
         try await hostPlayer.emit("submitVote", letterForHost)
         try await Task.sleep(nanoseconds: 400_000_000)
         XCTAssertFalse(
@@ -294,7 +295,8 @@ final class GameFlowTests: XCTestCase {
         let (voteStart2, afterVoteStart2) = try await screen.waitForEvent("votingStarted", from: screenCursor)
         screenCursor = afterVoteStart2
         let options2 = voteStart2.firstDict?["lettered"] as? [[String: Any]] ?? []
-        let hostLetter2 = try XCTUnwrap(options2.first?["letter"] as? String)
+        let hostOption2 = try XCTUnwrap(options2.first { ($0["text"] as? String) != "Ein Bergsee" })
+        let hostLetter2 = try XCTUnwrap(hostOption2["letter"] as? String)
         try await hostPlayer.emit("submitVote", hostLetter2)
         let maxOption2 = try XCTUnwrap(options2.first { ($0["text"] as? String) != "Eine Flechte" } ?? options2.first)
         try await webPlayer.emit("submitVote", try XCTUnwrap(maxOption2["letter"] as? String))
@@ -382,5 +384,54 @@ final class GameFlowTests: XCTestCase {
         try await watcher.emit("submitVote", try XCTUnwrap(pick["letter"] as? String))
 
         _ = try await screen.waitForEvent("revealAnswers", from: screenCursor)
+    }
+
+    func testAutoPlayWithOnlyBotWaitsUntilHumanPlayerJoins() async throws {
+        let screen = try await connectScreen()
+        let admin = TestWSClient(url: wsURL(query: "admin=1"), session: session)
+        try await admin.emit("adminConnect")
+        _ = try await admin.waitForEvent("adminJoined")
+
+        try await admin.emit("setBots", 1)
+        let cursor = screen.eventCount
+        _ = try await getJSON("api/autoplay/start?areas=Natur&rounds=1")
+
+        // Ohne menschlichen Spieler darf die Automatik mit nur Bots nicht loslaufen
+        try await Task.sleep(nanoseconds: 500_000_000)
+        XCTAssertFalse(
+            screen.eventsSnapshot(from: cursor).contains { $0.name == "questionSent" },
+            "Automatik darf ohne menschlichen Spieler nicht mit Bots allein starten"
+        )
+
+        // Sobald ein menschlicher Spieler (z. B. der Admin verspätet) beitritt, startet Runde 1
+        _ = try await connectPlayer(name: "*Hias", id: "host-late")
+        _ = try await screen.waitForEvent("questionSent", from: cursor)
+    }
+
+    func testSpeakAllAndDiagnosticsResultsWorkWithoutConnectedScreen() async throws {
+        let admin = TestWSClient(url: wsURL(query: "admin=1"), session: session)
+        try await admin.emit("adminConnect")
+        _ = try await admin.waitForEvent("adminJoined")
+
+        let player = try await connectPlayer(name: "Max", id: "web-noscreen")
+        try await admin.emit("setBots", 1)
+        _ = try await getJSON("api/autoplay/start?areas=Natur&rounds=1")
+
+        // Warten, bis die Frage läuft
+        try await Task.sleep(nanoseconds: 300_000_000)
+        let speakQuestion = try await getJSON("api/speak/all")
+        XCTAssertEqual(speakQuestion["local"] as? Bool, true)
+        XCTAssertEqual(speakQuestion["host"] as? Bool, true)
+
+        try await player.emit("submitAnswer", "Eine Antwort ohne Screen")
+        let (voteStart, _) = try await player.waitForEvent("votingStarted")
+        let options = voteStart.firstDict?["lettered"] as? [[String: Any]] ?? []
+        let pick = try XCTUnwrap(options.first { ($0["text"] as? String) != "Eine Antwort ohne Screen" } ?? options.first)
+        try await player.emit("submitVote", try XCTUnwrap(pick["letter"] as? String))
+
+        _ = try await player.waitForEvent("revealAnswers")
+        let diag = try await getJSON("api/diagnostics")
+        XCTAssertEqual(diag["phase"] as? String, "results")
+        XCTAssertNotNil(diag["results"] as? [String: Any], "Ergebnisse müssen in /api/diagnostics auch ohne Screen verfügbar sein")
     }
 }

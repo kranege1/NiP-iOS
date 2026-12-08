@@ -20,8 +20,6 @@ struct HostControlView: View {
     @State private var confirmReset = false
     @State private var currentQuestion = ""
     @State private var aiUsers: Set<String> = []
-    @State private var revealedAnswer: String?
-    @State private var showAnswer = false
     @State private var speakingLanguage: String?
     @State private var screenVoices: [String: Int] = [:]
     @State private var busyAction: String?
@@ -38,6 +36,8 @@ struct HostControlView: View {
     @State private var botChangeAt: Date?
     @State private var renameTarget: String?
     @State private var renameDraft = ""
+    @State private var resultRows: [ResultRow] = []
+    @State private var realGuesses: [String] = []
 
     private var address: String {
         guard let port = host.port else { return "—" }
@@ -124,6 +124,60 @@ struct HostControlView: View {
                 Text("Gerade läuft")
             } footer: {
                 Text("„Nächste Frage“ startet sofort eine neue Runde, „Weiter“ schaltet die Phase (Frage → Abstimmung → Ergebnis).")
+            }
+
+            if phase == "results", !resultRows.isEmpty {
+                Section {
+                    ForEach(resultRows) { row in
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(row.letter)
+                                    .font(.headline.monospaced())
+                                    .foregroundStyle(row.isReal ? .green : .orange)
+                                Text(row.text)
+                                    .font(.subheadline.weight(row.isReal ? .semibold : .regular))
+                                Spacer()
+                                if row.isReal {
+                                    Text("ECHT")
+                                        .font(.caption2.bold())
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Color.green.opacity(0.2))
+                                        .foregroundStyle(.green)
+                                        .clipShape(Capsule())
+                                }
+                            }
+                            HStack(spacing: 10) {
+                                if !row.isReal && !row.author.isEmpty {
+                                    Text("von \(row.author)")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if !row.voters.isEmpty {
+                                    Text("Getippt: \(row.voters.joined(separator: ", "))")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+
+                    if !realGuesses.isEmpty {
+                        Text("Richtig getippt: \(realGuesses.joined(separator: ", "))")
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                    }
+
+                    Button {
+                        runAction("speakAll") { call("api/speak/all", [:]) }
+                    } label: {
+                        Label("Frage & Antworten vorlesen", systemImage: "speaker.wave.2.fill")
+                    }
+                    .disabled(busyAction != nil)
+                } header: {
+                    Text("Ergebnis")
+                }
             }
 
             if host.port != nil && host.lanAddress == nil {
@@ -216,36 +270,9 @@ struct HostControlView: View {
             Section {
                 DisclosureGroup(isExpanded: $showControls) {
                     Button {
-                        runAction("reveal") { revealAnswer() }
-                    } label: {
-                        HStack {
-                            Label("Antwort einblenden", systemImage: "eye")
-                            if busyAction == "reveal" { Spacer(); ProgressView().controlSize(.mini) }
-                        }
-                    }
-                    .disabled(busyAction != nil)
-
-                    Button(role: .destructive) {
-                        pendingConfirm = .abort
-                    } label: {
-                        Label("Runde abbrechen", systemImage: "xmark.circle")
-                    }
-                    .disabled(busyAction != nil)
-
-                    Button {
                         pendingConfirm = .finish
                     } label: {
                         Label("Spiel beenden (Endstand)", systemImage: "flag.checkered")
-                    }
-                    .disabled(busyAction != nil)
-
-                    Button {
-                        runAction("cleanup") { call("api/cleanup", [:]) }
-                    } label: {
-                        HStack {
-                            Label("Bots & Offline aufräumen", systemImage: "trash.slash")
-                            if busyAction == "cleanup" { Spacer(); ProgressView().controlSize(.mini) }
-                        }
                     }
                     .disabled(busyAction != nil)
 
@@ -256,7 +283,7 @@ struct HostControlView: View {
                     Label("Steuerung & Werkzeuge", systemImage: "slider.horizontal.3")
                 }
             } footer: {
-                Text("Runde abbrechen verwirft Antworten, Spiel beenden zeigt Podium und setzt danach alle Punkte auf 0.")
+                Text("Spiel beenden zeigt das Podium und setzt danach alle Punkte auf 0.")
             }
 
             // MARK: Audio (eingeklappt)
@@ -332,8 +359,6 @@ struct HostControlView: View {
                 switch action {
                 case .next:
                     runAction("next") { call("api/nextquestion", [:]) }
-                case .abort:
-                    runAction("abort") { call("api/abort", [:]) }
                 case .finish:
                     runAction("finish") { call("api/finish", [:]) }
                 }
@@ -367,11 +392,6 @@ struct HostControlView: View {
             Button("Abbrechen", role: .cancel) { renameTarget = nil }
         } message: {
             Text("Maximal 10 Zeichen. Punkte und Stimmen bleiben erhalten.")
-        }
-        .alert("Antwort", isPresented: $showAnswer) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(revealedAnswer ?? "Noch keine Antwort hinterlegt.")
         }
         .confirmationDialog("Alles zurücksetzen?", isPresented: $confirmReset,
                             titleVisibility: .visible) {
@@ -454,27 +474,6 @@ struct HostControlView: View {
         if allow { aiUsers.insert(name) } else { aiUsers.remove(name) }
     }
 
-    private func revealAnswer() {
-        guard let base = host.baseURL else { return }
-        URLSession.shared.dataTask(with: base.appendingPathComponent("api/answer")) { data, _, _ in
-            var message = "Noch keine Antwort hinterlegt."
-            if let data,
-               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-                let answer = root["answer"] as? String ?? ""
-                let question = root["question"] as? String ?? ""
-                if !answer.isEmpty {
-                    message = question.isEmpty ? answer : "\(question)\n\n\(answer)"
-                } else if !question.isEmpty {
-                    message = "\(question)\n\nNoch keine Antwort hinterlegt."
-                }
-            }
-            DispatchQueue.main.async {
-                revealedAnswer = message
-                showAnswer = true
-            }
-        }.resume()
-    }
-
     private var phaseLabel: String {
         switch phase {
         case "question": return "Frage läuft"
@@ -515,17 +514,32 @@ struct HostControlView: View {
             let phase = root["phase"] as? String ?? ""
             let seconds = root["phaseSeconds"] as? Int ?? 0
             let pending = root["pending"] as? [String] ?? []
-            let answers = root["answers"] as? [[String: Any]] ?? []
-            let votes = root["votes"] as? [String: String] ?? [:]
+            let answers = root["answers"] as? Int ?? 0
+            let votes = root["votes"] as? Int ?? 0
             let volume = root["musicVolume"] as? Double
+            let voteMap = root["voteMap"] as? [String: String] ?? [:]
+            let results = root["results"] as? [String: Any]
+            let lettered = results?["lettered"] as? [[String: Any]] ?? []
+            let realIndex = results?["realIndex"] as? Int ?? -1
+            let guesses = results?["realGuesses"] as? [String] ?? []
+            let parsedRows: [ResultRow] = lettered.enumerated().map { index, item in
+                let letter = item["letter"] as? String ?? String(UnicodeScalar(UInt8(65 + index)))
+                let text = item["text"] as? String ?? ""
+                let author = item["name"] as? String ?? ""
+                let voters = voteMap.filter { $0.value == letter }.map(\.key).sorted()
+                return ResultRow(letter: letter, text: text, author: author,
+                                 voters: voters, isReal: index == realIndex)
+            }
 
             DispatchQueue.main.async {
                 currentQuestion = question
                 self.phase = phase
                 phaseSeconds = seconds
                 pendingPlayers = pending
-                answerCount = answers.count
-                voteCount = votes.count
+                answerCount = answers
+                voteCount = votes
+                resultRows = parsedRows
+                realGuesses = guesses
                 if let volume { musicVolume = volume }
             }
         }.resume()
@@ -584,17 +598,26 @@ struct HostControlView: View {
 }
 
 
+private struct ResultRow: Identifiable {
+    let letter: String
+    let text: String
+    let author: String
+    let voters: [String]
+    let isReal: Bool
+
+    var id: String { letter }
+}
+
 // MARK: - Bestätigungen
 
 enum ConfirmAction: String, Identifiable {
-    case next, abort, finish
+    case next, finish
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .next: return "Wirklich eine neue Frage starten?"
-        case .abort: return "Runde wirklich abbrechen?"
         case .finish: return "Spiel beenden und Endstand zeigen?"
         }
     }
@@ -603,8 +626,6 @@ enum ConfirmAction: String, Identifiable {
         switch self {
         case .next:
             return "Es liegen bereits Antworten oder Stimmen vor. Die aktuelle Runde geht verloren."
-        case .abort:
-            return "Antworten und Stimmen dieser Runde werden verworfen. Punkte und Spieler bleiben erhalten."
         case .finish:
             return "Es wird ein Podium mit den besten Spielern und der besten Lüge angezeigt."
         }
@@ -613,7 +634,6 @@ enum ConfirmAction: String, Identifiable {
     var buttonTitle: String {
         switch self {
         case .next: return "Neue Frage starten"
-        case .abort: return "Runde abbrechen"
         case .finish: return "Endstand anzeigen"
         }
     }

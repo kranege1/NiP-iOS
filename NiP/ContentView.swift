@@ -65,7 +65,6 @@ struct RoleShell: View {
     @State private var finalStandings: [FinalStanding] = []
     @State private var finalBestLie = ""
     @State private var dismissedFinal = false
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var isHost: Bool { role == .admin }
 
@@ -130,18 +129,6 @@ struct RoleShell: View {
                     Button("Neu laden", systemImage: "arrow.clockwise") { webTab?.reload() }
                     if isHost {
                         Button("QR-Code anzeigen", systemImage: "qrcode") { activeSheet = .qr }
-                        if sizeClass == .regular {
-                            Button("Automatik", systemImage: "play.circle") { activeSheet = .autoPlay }
-                            Button("Diagnose", systemImage: "stethoscope") { activeSheet = .diagnostics }
-                        }
-                        Menu {
-                            Button("Deutsch vorlesen") { speakToolbar("de-DE") }
-                            ForEach(SpeechService.languages) { language in
-                                Button(language.title) { speakToolbar(language.code) }
-                            }
-                        } label: {
-                            Label("Vorlesen", systemImage: "speaker.wave.2")
-                        }
                     }
                     Button("Einstellungen", systemImage: "gearshape") { activeSheet = .settings }
                 }
@@ -439,25 +426,6 @@ struct RoleShell: View {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         URLSession.shared.dataTask(with: request).resume()
         gameFinished = false
-    }
-
-    /// Vorlesen aus der Spielansicht heraus.
-    private func speakToolbar(_ code: String) {
-        let language = SpeechService.languages.first { $0.code == code }
-            ?? SpeechService.languages[0]
-        guard let base = host.baseURL else { return }
-
-        URLSession.shared.dataTask(with: base.appendingPathComponent("api/diagnostics")) { data, _, _ in
-            var text = "Noch keine Frage gesendet"
-            if let data,
-               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let question = root["question"] as? String, !question.isEmpty {
-                text = question
-            }
-            DispatchQueue.main.async {
-                SpeechService.shared.speakSystemOnly(text, language: language)
-            }
-        }.resume()
     }
 
     private func ensurePlayerTab() {

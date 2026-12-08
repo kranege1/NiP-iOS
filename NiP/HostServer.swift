@@ -567,10 +567,19 @@ final class HostServer {
             // Screen spricht lokal (sofort, ohne Cloud) – kein Audio-Streaming.
             let screens = screenClientIDs.count
             respond(client, status: "200 OK",
-                    body: Data("{\"queued\":true,\"screens\":\(screens)}".utf8),
+                    body: Data("{\"queued\":true,\"screens\":\(screens),\"host\":\(screens == 0)}".utf8),
                     contentType: "application/json")
 
-            guard !text.isEmpty, screens > 0 else { return }
+            guard !text.isEmpty else { return }
+
+            // Ohne verbundenen Screen spricht das Host-Gerät selbst.
+            if screens == 0 {
+                lastSpeakDebug = "host \(language.code) (kein Screen)"
+                DispatchQueue.main.async {
+                    SpeechService.shared.speak(text, language: language)
+                }
+                return
+            }
 
             // Vorproduziertes Paket? Dann sofort (ohne Erzeugung) abspielen.
             if let bundled = bundledSpeechPath(text, language.code) {
@@ -714,9 +723,10 @@ final class HostServer {
         }
 
         if file == "api/speak/all" {
-            // Stop-Anforderung: Wiedergabe am Screen abbrechen.
+            // Stop-Anforderung: Wiedergabe am Screen und am Host abbrechen.
             if (query["stop"] ?? "0") == "1" {
                 broadcastToScreens(event: "speakStop", payload: [[String: Any]()])
+                DispatchQueue.main.async { SpeechService.shared.stop() }
                 respond(client, status: "200 OK", body: Data("{\"stopped\":true}".utf8),
                         contentType: "application/json")
                 return
@@ -737,6 +747,19 @@ final class HostServer {
             guard !chunks.isEmpty else {
                 respond(client, status: "200 OK", body: Data("{}".utf8),
                         contentType: "application/json")
+                return
+            }
+
+            // Ohne verbundenen Screen spricht der Host direkt selbst.
+            if screenClientIDs.isEmpty {
+                let fullText = readAllText()
+                lastSpeakDebug = "host \(languageCode) (kein Screen)"
+                respond(client, status: "200 OK",
+                        body: Data("{\"local\":true,\"host\":true}".utf8),
+                        contentType: "application/json")
+                DispatchQueue.main.async {
+                    SpeechService.shared.speak(fullText, language: language)
+                }
                 return
             }
 
@@ -1240,6 +1263,11 @@ final class HostServer {
         broadcastSubmitted()
         persist()
         DispatchQueue.main.async { self.onPlayersChanged?() }
+
+        // Wartete die Automatik auf den ersten menschlichen Spieler, jetzt Runde 1 starten.
+        if autoEnabled, phase == .lobby, !roundActive, hasOnlineHumanPlayer {
+            autoNextRound()
+        }
     }
 
     /// Schickt einem (wieder) verbundenen Client den kompletten Spielstand.
@@ -1781,7 +1809,9 @@ final class HostServer {
             "question": currentQuestion,
             "hasRealAnswer": !realAnswer.isEmpty,
             "answers": answers.count,
-            "votes": votes.count
+            "votes": votes.count,
+            "voteMap": votes,
+            "results": lastResults ?? NSNull()
         ]
     }
 
@@ -2373,6 +2403,10 @@ final class HostServer {
         ]
     }
 
+    private var hasOnlineHumanPlayer: Bool {
+        players.values.contains { !$0.isBot && !$0.offline && $0.id != adminID }
+    }
+
     private func startAutoPlay(areas: [String], rounds: Int) {
         // Alte Runde vollständig verwerfen – sonst startet die Automatik
         // mitten in einer laufenden Abstimmung.
@@ -2389,7 +2423,11 @@ final class HostServer {
         autoAreas = areas
         autoUsed = []
         ackPending = []
-        autoNextRound()
+        if hasOnlineHumanPlayer {
+            autoNextRound()
+        } else {
+            persist()
+        }
     }
 
     private func stopAutoPlay() {
@@ -2402,7 +2440,7 @@ final class HostServer {
 
     /// Nächste Runde: Begriff wählen, Frage senden, auf Antworten warten.
     private func autoNextRound() {
-        guard autoEnabled else { return }
+        guard autoEnabled, hasOnlineHumanPlayer else { return }
         autoTimer?.cancel()
 
         if autoRounds > 0 && autoRound >= autoRounds { autoFinish(); return }

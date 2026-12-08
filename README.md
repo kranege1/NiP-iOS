@@ -16,6 +16,26 @@ Voraussetzungen: Xcode 27+, iOS 18.0+, Bundle-ID `de.gerald.NiP`.
 > Sandbox-Shell scheitert an den Swift-Macro-Caches (`swift-plugin-server`),
 > weil er `~/Library/Caches` nicht schreiben darf.
 
+## Spielanleitung
+
+### Für Spieler (Kurzfassung)
+
+1. **Beitreten:** App (Rolle *Spieler*) oder Web-Link/QR-Code im selben WLAN öffnen und Namen eingeben (max. 10 Zeichen).
+2. **Flunkern:** Frage lesen und eine möglichst glaubwürdige falsche Antwort absenden. *(Bei **SPRACHEN**: genau zuhören und den Satz mitschreiben. Bei **ACTIVITY**: der aktive Spieler deutet, alle anderen raten den Begriff.)*
+3. **Abstimmen:** Die echte Antwort unter den Vorschlägen finden und antippen (nicht die eigene).
+4. **Punkte:** **+3 Punkte** pro Mitspieler, der auf deine Lüge hereinfällt · **+2 Punkte**, wenn du die echte Antwort wählst oder direkt errätst.
+5. **Weiter:** Ergebnis ansehen und auf **Schließen** tippen, damit die nächste Runde startet.
+
+### Für den Admin (Spielleitung)
+
+1. **Lobby öffnen:** Auf dem Host-Gerät Rolle **Spielleitung** wählen. Mitspieler per Bonjour, **QR-Code** (Spiel/WLAN) oder Host-Adresse einladen; optional per **Bots**-Stepper Bots ergänzen.
+2. **Spiel starten:** Unter **Automatik** Spielarten und Rundenzahl wählen, bestätigen, dass alle eingeloggt sind, und starten.
+3. **Runde steuern:** Im Normalfall läuft alles automatisch (Antworten → Abstimmung → Ergebnis → nächste Runde). Hängt ein Spieler, jederzeit mit **Weiter** weiterschieben.
+4. **Sonderrunden & Audio:**
+   - **SPRACHEN:** Über die Sprechleiste eine Stufe (DE 0 – JA 5) abspielen; mit der ersten Antwort ist die Stufe fixiert.
+   - **Vorlesen:** Über *Vorlesen & Musik* (oder Toolbar) Frage/Antworten am Screen vorlesen lassen.
+5. **Spieler & Ende:** Über die Spielerliste Punkte korrigieren (`−`/`+`), KI-Hilfe freigeben, umbenennen oder entfernen. Mit **Spiel beenden (Endstand)** Podium zeigen; mit **Alles zurücksetzen** eine komplett neue Partie starten.
+
 ## Aufbau
 
 25 Swift-Dateien unter `NiP/` sowie gebündelte Web-Assets unter `NiP/WebAssets/`:
