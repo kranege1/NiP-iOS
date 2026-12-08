@@ -885,15 +885,15 @@ ein Würfel im NiP-Gold auf dunklem Grund.
   geöffnet wird – Clients verbinden sich danach automatisch neu.
 - **Screen-Tab** ist für Breitbild gebaut und wirkt hochkant gedrängt –
   Querformat oder iPad liefert das bessere Bild.
-- **Keine automatisierten Tests:** Im Xcode-Projekt (`NiP.xcodeproj/project.xcproj`)
-  existiert bislang nur das App-Target `NiP`, noch kein Unit- oder UI-Test-Target.
+## Tests
+
+Unit-Tests liegen unter `NiPTests/` (`WebSocketFramingTests`, `AnswerMatchingTests`,
+`AppCoreTests`, `GameFlowTests`) im Target `NiPTests` und lassen sich in Xcode
+mit **`⌘U`** ausführen.
 
 ## Nächste sinnvolle Schritte
 
-1. Aktuellen Stand in Xcode bauen (`⌘R`) und auf echtem Gerät / Simulator testen.
-2. Optional: Unit-Test-Target für Kernlogik (`HostServer`, `TermPool`,
-   `WebSocketFraming`, `RoomPersistence`) anlegen.
-3. Optional: `NSCameraUsageDescription` in `Info.plist` / `project.xcproj`
+1. App in Xcode auf Simulator oder echtem Gerät starten (`⌘R`) und eine Runde
+   (z. B. mit Bots + Automatik) durchspielen.
+2. Optional: `NSCameraUsageDescription` in `Info.plist` / `project.xcproj`
    ergänzen, falls die App QR-Codes künftig auch scannen statt nur erzeugen soll.
-4. Optional: Git-Repository initialisieren, um Änderungen nachvollziehbar zu
-   versionieren.

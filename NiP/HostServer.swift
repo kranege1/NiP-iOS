@@ -50,6 +50,12 @@ final class HostServer {
 
     let queue = DispatchQueue(label: "de.gerald.NiP.host")
 
+    init(ephemeralPort: Bool = false) {
+        if ephemeralPort {
+            self.preferredPort = nil
+        }
+    }
+
     private var listener: NWListener?
     private var heartbeat: DispatchSourceTimer?
     /// Letzter Port, damit Spieler nach einem Neustart weiterkommen.
@@ -116,6 +122,32 @@ final class HostServer {
         return guests.isEmpty ? all : guests
     }
 
+    /// Alle Gating-Spieler, die in dieser Runde tatsächlich antworten oder abstimmen müssen
+    /// (schließt den aktiven Activity-Spieler aus).
+    private func expectedRoundPlayers() -> [Player] {
+        let activeID = activityPlayer?["socketId"]
+        return gatingPlayers().filter { $0.id != activeID }
+    }
+
+    static func areAllExpectedCompleted(expectedNames: [String], completedNames: Set<String>) -> Bool {
+        guard !expectedNames.isEmpty else { return false }
+        return expectedNames.allSatisfy { completedNames.contains($0) }
+    }
+
+    private func allExpectedSubmitted() -> Bool {
+        Self.areAllExpectedCompleted(
+            expectedNames: expectedRoundPlayers().map(\.name),
+            completedNames: Set(submitted)
+        )
+    }
+
+    private func allExpectedVoted() -> Bool {
+        Self.areAllExpectedCompleted(
+            expectedNames: expectedRoundPlayers().map(\.name),
+            completedNames: Set(votes.keys)
+        )
+    }
+
     /// Spieler, die in der aktuellen Phase noch fehlen (Antwort oder Stimme).
     private func pendingPlayerNames() -> [String] {
         let activeID = activityPlayer?["socketId"]
@@ -128,6 +160,8 @@ final class HostServer {
             return relevant.filter { !submitted.contains($0.name) }.map(\.name)
         case .voting:
             return relevant.filter { votes[$0.name] == nil }.map(\.name)
+        case .results:
+            return Array(ackPending).sorted()
         default:
             return []
         }
@@ -1116,9 +1150,12 @@ final class HostServer {
         case "activityDone":
             guard isActiveActivityPlayer(client) else { return }
             let activeID = activityPlayer?["socketId"] ?? ""
-            let total = players.values.filter { !$0.offline && $0.id != activeID }.count
+            let expectedNames = players.values
+                .filter { !$0.offline && $0.id != adminID && $0.id != activeID }
+                .map(\.name)
             // Erst weiterschalten, wenn wirklich alle anderen geantwortet haben.
-            guard votingOptionCount >= minimumAnswersForVoting, submitted.count >= total else {
+            guard votingOptionCount >= minimumAnswersForVoting,
+                  Self.areAllExpectedCompleted(expectedNames: expectedNames, completedNames: Set(submitted)) else {
                 sendActivityStatus()
                 return
             }
@@ -1490,11 +1527,17 @@ final class HostServer {
         return relevant.allSatisfy { submitted.contains($0.name) }
     }
 
-    /// Text fürs Vorlesen. Antworten erst, wenn alle geantwortet haben oder die
-    /// Auflösung läuft – vorher nur die Frage.
+    /// Text fürs Vorlesen. Antworten erst, wenn die Abstimmung/Auflösung läuft
+    /// oder alle geantwortet haben – vorher nur die Frage.
+    /// In ACTIVITY-Runden wird der geheime Begriff während `.question` nicht vorgelesen.
     private func readAllText(includeAnswers: Bool? = nil) -> String {
         guard !currentQuestion.isEmpty else { return "" }
-        let withAnswers = includeAnswers ?? (phase == .results || allAnswersSubmitted)
+        if includeAnswers == nil,
+           currentArea.lowercased().contains("activity"),
+           phase == .question {
+            return ""
+        }
+        let withAnswers = includeAnswers ?? (phase == .voting || phase == .results || allAnswersSubmitted)
         func sentence(_ value: String) -> String {
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
             if let last = trimmed.last, ".?!".contains(last) { return trimmed }
@@ -2041,7 +2084,7 @@ final class HostServer {
 
         if !answersFinalized {
             rebuildShuffled()
-            if submitted.count >= gatingPlayers().count && !realAnswer.isEmpty {
+            if allExpectedSubmitted() && !realAnswer.isEmpty {
                 answersFinalized = true
             }
         } else if var list = shuffled, let index = list.firstIndex(where: { $0.name == name }) {
@@ -2117,8 +2160,14 @@ final class HostServer {
 
     private func votingStartedPayload() -> [String: Any] {
         let list = currentAnswerList()
+        let publicOptions: [[String: Any]] = list.enumerated().map { index, answer in
+            [
+                "letter": String(UnicodeScalar(UInt8(65 + index))),
+                "text": answer.text
+            ]
+        }
         return [
-            "lettered": lettered(from: list),
+            "lettered": publicOptions,
             "playerNames": playersExcludingAdmin().map(\.name)
         ]
     }
@@ -2171,6 +2220,7 @@ final class HostServer {
 
     private func presentResults() {
         guard roundActive else { return }
+        votingActive = false
 
         let list = currentAnswerList()
         let letteredList = lettered(from: list)
@@ -2476,9 +2526,7 @@ final class HostServer {
     private func checkVotingComplete() {
         guard votingActive else { return }
         // Der Deutende stimmt nicht ab – er zählt nicht mit.
-        let activeID = activityPlayer?["socketId"]
-        let total = gatingPlayers().filter { $0.id != activeID }.count
-        guard total > 0, votes.count >= total else { return }
+        guard allExpectedVoted() else { return }
 
         queue.asyncAfter(deadline: .now() + 0.8) { [weak self] in
             guard let self, self.votingActive else { return }
@@ -2493,13 +2541,11 @@ final class HostServer {
     /// Wenn alle geantwortet/abgestimmt haben, direkt weiterschalten.
     private func autoCheckProgress() {
         guard autoEnabled else { return }
-        let total = activePlayerCount()
-        guard total > 0 else { return }
 
         switch phase {
-        case .question where submitted.count >= total:
+        case .question where allExpectedSubmitted():
             autoToVoting()
-        case .voting where votes.count >= total:
+        case .voting where allExpectedVoted():
             autoToResults()
         default:
             break
