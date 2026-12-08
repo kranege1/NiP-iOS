@@ -1,0 +1,482 @@
+[
+ {
+  "de": "Ich gehe heute ins Kino.",
+  "en": "I am going to the cinema today.",
+  "hu": "Ma moziba megyek.",
+  "lt": "Šiandien einu į kiną.",
+  "el": "Πάω σήμερα στον κινηματογράφο.",
+  "ja": "今日は映画館に行きます。"
+ },
+ {
+  "de": "Der Hund bellt laut im Garten.",
+  "en": "The dog is barking loudly in the garden.",
+  "hu": "A kutya hangosan ugat a kertben.",
+  "lt": "Šuo garsiai loja sode.",
+  "el": "Ο σκύλος γαβγίζει δυνατά στον κήπο.",
+  "ja": "犬が庭で大きな声で吠えています。"
+ },
+ {
+  "de": "Morgen scheint die Sonne den ganzen Tag.",
+  "en": "Tomorrow the sun will shine all day.",
+  "hu": "Holnap egész nap süt a nap.",
+  "lt": "Rytoj saulė švies visą dieną.",
+  "el": "Αύριο ο ήλιος θα λάμπει όλη μέρα.",
+  "ja": "明日は一日中晴れます。"
+ },
+ {
+  "de": "Sie trinkt gerne Kaffee zum Frühstück.",
+  "en": "She likes to drink coffee for breakfast.",
+  "hu": "Reggelire szívesen iszik kávét.",
+  "lt": "Ji mėgsta gerti kavą pusryčiams.",
+  "el": "Της αρέσει να πίνει καφέ στο πρωινό.",
+  "ja": "彼女は朝食にコーヒーを飲むのが好きです。"
+ },
+ {
+  "de": "Das Auto fährt sehr schnell auf der Autobahn.",
+  "en": "The car is driving very fast on the motorway.",
+  "hu": "Az autó nagyon gyorsan halad az autópályán.",
+  "lt": "Automobilis labai greitai važiuoja autostrada.",
+  "el": "Το αυτοκίνητο τρέχει πολύ γρήγορα στην εθνική οδό.",
+  "ja": "車が高速道路をとても速く走っています。"
+ },
+ {
+  "de": "Wir kochen heute Abend Pasta mit Tomatensoße.",
+  "en": "We are cooking pasta with tomato sauce tonight.",
+  "hu": "Ma este paradicsomszósszal főzünk tésztát.",
+  "lt": "Šįvakar gaminame makaronus su pomidorų padažu.",
+  "el": "Απόψε μαγειρεύουμε ζυμαρικά με σάλτσα ντομάτας.",
+  "ja": "今夜はトマトソースのパスタを作ります。"
+ },
+ {
+  "de": "Die Kinder spielen fröhlich im Park.",
+  "en": "The children are playing happily in the park.",
+  "hu": "A gyerekek vidáman játszanak a parkban.",
+  "lt": "Vaikai linksmai žaidžia parke.",
+  "el": "Τα παιδιά παίζουν χαρούμενα στο πάρκο.",
+  "ja": "子供たちが公園で楽しく遊んでいます。"
+ },
+ {
+  "de": "Er liest jeden Tag mindestens ein Buch.",
+  "en": "He reads at least one book every day.",
+  "hu": "Minden nap legalább egy könyvet elolvas.",
+  "lt": "Jis kasdien perskaito bent vieną knygą.",
+  "el": "Διαβάζει τουλάχιστον ένα βιβλίο κάθε μέρα.",
+  "ja": "彼は毎日少なくとも一冊本を読みます。"
+ },
+ {
+  "de": "Der Zug kommt pünktlich um acht Uhr an.",
+  "en": "The train arrives on time at eight o'clock.",
+  "hu": "A vonat pontosan nyolc órakor érkezik.",
+  "lt": "Traukinys atvyksta laiku aštuntą valandą.",
+  "el": "Το τρένο φτάνει ακριβώς στις οκτώ.",
+  "ja": "電車は八時に時間通りに到着します。"
+ },
+ {
+  "de": "Meine Schwester hat gestern Geburtstag gefeiert.",
+  "en": "My sister celebrated her birthday yesterday.",
+  "hu": "A nővérem tegnap ünnepelte a születésnapját.",
+  "lt": "Mano sesuo vakar šventė gimtadienį.",
+  "el": "Η αδερφή μου γιόρτασε τα γενέθλιά της χθες.",
+  "ja": "姉は昨日誕生日を祝いました。"
+ },
+ {
+  "de": "Im Winter schneit es oft in den Bergen.",
+  "en": "In winter it often snows in the mountains.",
+  "hu": "Télen gyakran esik a hó a hegyekben.",
+  "lt": "Žiemą kalnuose dažnai sninga.",
+  "el": "Τον χειμώνα χιονίζει συχνά στα βουνά.",
+  "ja": "冬は山でよく雪が降ります。"
+ },
+ {
+  "de": "Der Lehrer erklärt die Mathematikaufgabe sehr gut.",
+  "en": "The teacher explains the maths problem very well.",
+  "hu": "A tanár nagyon jól elmagyarázza a matematikafeladatot.",
+  "lt": "Mokytojas labai gerai paaiškina matematikos užduotį.",
+  "el": "Ο δάσκαλος εξηγεί πολύ καλά την άσκηση μαθηματικών.",
+  "ja": "先生は数学の問題をとてもうまく説明します。"
+ },
+ {
+  "de": "Wir fahren nächste Woche in den Urlaub.",
+  "en": "We are going on holiday next week.",
+  "hu": "Jövő héten szabadságra megyünk.",
+  "lt": "Kitą savaitę važiuojame atostogų.",
+  "el": "Πάμε διακοπές την επόμενη εβδομάδα.",
+  "ja": "来週休暇に出かけます。"
+ },
+ {
+  "de": "Die Blumen im Garten blühen wunderschön.",
+  "en": "The flowers in the garden are blooming beautifully.",
+  "hu": "A kert virágai gyönyörűen virágoznak.",
+  "lt": "Gėlės sode žydi gražiai.",
+  "el": "Τα λουλούδια στον κήπο ανθίζουν όμορφα.",
+  "ja": "庭の花が美しく咲いています。"
+ },
+ {
+  "de": "Er hat sein Handy zu Hause vergessen.",
+  "en": "He left his mobile phone at home.",
+  "hu": "Otthon felejtette a telefonját.",
+  "lt": "Jis paliko telefoną namie.",
+  "el": "Ξέχασε το κινητό του στο σπίτι.",
+  "ja": "彼は携帯電話を家に忘れました。"
+ },
+ {
+  "de": "Das Museum öffnet um zehn Uhr morgens.",
+  "en": "The museum opens at ten in the morning.",
+  "hu": "A múzeum reggel tíz órakor nyit.",
+  "lt": "Muziejus atsidaro dešimtą valandą ryto.",
+  "el": "Το μουσείο ανοίγει στις δέκα το πρωί.",
+  "ja": "博物館は朝十時に開館します。"
+ },
+ {
+  "de": "Sie schreibt einen langen Brief an ihre Freundin.",
+  "en": "She is writing a long letter to her friend.",
+  "hu": "Hosszú levelet ír a barátnőjének.",
+  "lt": "Ji rašo ilgą laišką savo draugei.",
+  "el": "Γράφει ένα μακρύ γράμμα στη φίλη της.",
+  "ja": "彼女は友人に長い手紙を書いています。"
+ },
+ {
+  "de": "Der Apfel schmeckt süß und saftig.",
+  "en": "The apple tastes sweet and juicy.",
+  "hu": "Az alma édes és lédús.",
+  "lt": "Obuolys saldus ir sultingas.",
+  "el": "Το μήλο είναι γλυκό και ζουμερό.",
+  "ja": "りんごは甘くてジューシーです。"
+ },
+ {
+  "de": "Wir hören gerne Musik beim Autofahren.",
+  "en": "We like listening to music while driving.",
+  "hu": "Szívesen hallgatunk zenét vezetés közben.",
+  "lt": "Mėgstame klausytis muzikos važiuodami.",
+  "el": "Μας αρέσει να ακούμε μουσική οδηγώντας.",
+  "ja": "私たちは運転中に音楽を聴くのが好きです。"
+ },
+ {
+  "de": "Die Katze schläft friedlich auf dem Sofa.",
+  "en": "The cat is sleeping peacefully on the sofa.",
+  "hu": "A macska békésen alszik a kanapén.",
+  "lt": "Katė taikiai miega ant sofos.",
+  "el": "Η γάτα κοιμάται ήσυχα στον καναπέ.",
+  "ja": "猫はソファで穏やかに眠っています。"
+ },
+ {
+  "de": "Heute regnet es den ganzen Nachmittag lang.",
+  "en": "It is raining all afternoon today.",
+  "hu": "Ma egész délután esik az eső.",
+  "lt": "Šiandien lyja visą popietę.",
+  "el": "Σήμερα βρέχει όλο το απόγευμα.",
+  "ja": "今日は午後中ずっと雨が降っています。"
+ },
+ {
+  "de": "Mein Bruder spielt Gitarre in einer Band.",
+  "en": "My brother plays guitar in a band.",
+  "hu": "A bátyám gitározik egy zenekarban.",
+  "lt": "Mano brolis groja gitara grupėje.",
+  "el": "Ο αδερφός μου παίζει κιθάρα σε ένα συγκρότημα.",
+  "ja": "兄はバンドでギターを弾いています。"
+ },
+ {
+  "de": "Das Brot ist frisch aus der Bäckerei.",
+  "en": "The bread is fresh from the bakery.",
+  "hu": "A kenyér friss a pékségből.",
+  "lt": "Duona šviežia iš kepyklos.",
+  "el": "Το ψωμί είναι φρέσκο από το αρτοποιείο.",
+  "ja": "パンは焼きたてのパン屋のものです。"
+ },
+ {
+  "de": "Sie lernt seit drei Jahren Spanisch.",
+  "en": "She has been learning Spanish for three years.",
+  "hu": "Három éve tanul spanyolul.",
+  "lt": "Ji trejus metus mokosi ispanų kalbos.",
+  "el": "Μαθαίνει ισπανικά εδώ και τρία χρόνια.",
+  "ja": "彼女は三年間スペイン語を勉強しています。"
+ },
+ {
+  "de": "Der Supermarkt schließt um neun Uhr abends.",
+  "en": "The supermarket closes at nine in the evening.",
+  "hu": "A szupermarket este kilenc órakor zár.",
+  "lt": "Prekybos centras užsidaro devintą valandą vakaro.",
+  "el": "Το σούπερ μάρκετ κλείνει στις εννιά το βράδυ.",
+  "ja": "スーパーは夜九時に閉まります。"
+ },
+ {
+  "de": "Wir treffen uns morgen im Café.",
+  "en": "We are meeting at the café tomorrow.",
+  "hu": "Holnap találkozunk a kávézóban.",
+  "lt": "Rytoj susitinkame kavinėje.",
+  "el": "Συναντιόμαστε αύριο στο καφέ.",
+  "ja": "明日カフェで会いましょう。"
+ },
+ {
+  "de": "Die Vögel singen früh am Morgen.",
+  "en": "The birds sing early in the morning.",
+  "hu": "A madarak korán reggel énekelnek.",
+  "lt": "Paukščiai gieda anksti ryte.",
+  "el": "Τα πουλιά τραγουδούν νωρίς το πρωί.",
+  "ja": "鳥は朝早くさえずります。"
+ },
+ {
+  "de": "Er arbeitet als Ingenieur in einer Firma.",
+  "en": "He works as an engineer at a company.",
+  "hu": "Mérnökként dolgozik egy cégnél.",
+  "lt": "Jis dirba inžinieriumi įmonėje.",
+  "el": "Εργάζεται ως μηχανικός σε μια εταιρεία.",
+  "ja": "彼は会社でエンジニアとして働いています。"
+ },
+ {
+  "de": "Das Wasser im See ist eiskalt.",
+  "en": "The water in the lake is ice-cold.",
+  "hu": "A tó vize jéghideg.",
+  "lt": "Vanduo ežere ledinis.",
+  "el": "Το νερό στη λίμνη είναι παγωμένο.",
+  "ja": "湖の水は氷のように冷たいです。"
+ },
+ {
+  "de": "Sie malt ein buntes Bild für ihre Mutter.",
+  "en": "She is painting a colourful picture for her mother.",
+  "hu": "Színes képet fest az anyukájának.",
+  "lt": "Ji piešia spalvingą paveikslą savo mamai.",
+  "el": "Ζωγραφίζει μια πολύχρωμη εικόνα για τη μητέρα της.",
+  "ja": "彼女は母親のためにカラフルな絵を描いています。"
+ },
+ {
+  "de": "Wir haben gestern einen spannenden Film gesehen.",
+  "en": "We watched an exciting film yesterday.",
+  "hu": "Tegnap egy izgalmas filmet néztünk meg.",
+  "lt": "Vakar žiūrėjome įdomų filmą.",
+  "el": "Χθες είδαμε μια συναρπαστική ταινία.",
+  "ja": "昨日私たちはわくわくする映画を見ました。"
+ },
+ {
+  "de": "Der Wind weht stark vom Meer her.",
+  "en": "The wind is blowing strongly from the sea.",
+  "hu": "Erősen fúj a szél a tenger felől.",
+  "lt": "Vėjas stipriai pučia nuo jūros.",
+  "el": "Ο άνεμος φυσάει δυνατά από τη θάλασσα.",
+  "ja": "海から強い風が吹いています。"
+ },
+ {
+  "de": "Meine Oma backt die besten Kuchen.",
+  "en": "My grandma bakes the best cakes.",
+  "hu": "A nagymamám süti a legjobb süteményeket.",
+  "lt": "Mano močiutė kepa geriausius pyragus.",
+  "el": "Η γιαγιά μου ψήνει τα καλύτερα γλυκά.",
+  "ja": "祖母は最高のケーキを焼きます。"
+ },
+ {
+  "de": "Das Fahrrad steht vor dem Haus.",
+  "en": "The bicycle is in front of the house.",
+  "hu": "A bicikli a ház előtt áll.",
+  "lt": "Dviratis stovi priešais namą.",
+  "el": "Το ποδήλατο είναι μπροστά από το σπίτι.",
+  "ja": "自転車は家の前にあります。"
+ },
+ {
+  "de": "Er hat eine wichtige Prüfung bestanden.",
+  "en": "He passed an important exam.",
+  "hu": "Fontos vizsgát tett le.",
+  "lt": "Jis išlaikė svarbų egzaminą.",
+  "el": "Πέρασε μια σημαντική εξέταση.",
+  "ja": "彼は重要な試験に合格しました。"
+ },
+ {
+  "de": "Die Straße ist wegen Bauarbeiten gesperrt.",
+  "en": "The road is closed due to construction work.",
+  "hu": "Az utca építési munkák miatt le van zárva.",
+  "lt": "Gatvė uždaryta dėl statybos darbų.",
+  "el": "Ο δρόμος είναι κλειστός λόγω οικοδομικών εργασιών.",
+  "ja": "道路は工事のため閉鎖されています。"
+ },
+ {
+  "de": "Sie kauft frisches Gemüse auf dem Markt.",
+  "en": "She buys fresh vegetables at the market.",
+  "hu": "Friss zöldséget vásárol a piacon.",
+  "lt": "Ji perka šviežias daržoves turguje.",
+  "el": "Αγοράζει φρέσκα λαχανικά στην αγορά.",
+  "ja": "彼女は市場で新鮮な野菜を買います。"
+ },
+ {
+  "de": "Wir wandern am Wochenende in den Bergen.",
+  "en": "We are hiking in the mountains at the weekend.",
+  "hu": "Hétvégén a hegyekben túrázunk.",
+  "lt": "Savaitgalį žygiuojame kalnuose.",
+  "el": "Κάνουμε πεζοπορία στα βουνά το σαββατοκύριακο.",
+  "ja": "週末は山でハイキングをします。"
+ },
+ {
+  "de": "Der Computer startet sehr langsam heute.",
+  "en": "The computer is starting very slowly today.",
+  "hu": "A számítógép ma nagyon lassan indul.",
+  "lt": "Kompiuteris šiandien įsijungia labai lėtai.",
+  "el": "Ο υπολογιστής ξεκινάει πολύ αργά σήμερα.",
+  "ja": "今日はコンピューターの起動がとても遅いです。"
+ },
+ {
+  "de": "Die Lampe leuchtet hell im Wohnzimmer.",
+  "en": "The lamp is shining brightly in the living room.",
+  "hu": "A lámpa fényesen világít a nappaliban.",
+  "lt": "Lempa šviečia ryškiai svetainėje.",
+  "el": "Η λάμπα λάμπει φωτεινά στο σαλόνι.",
+  "ja": "リビングのランプが明るく光っています。"
+ },
+ {
+  "de": "Er trägt eine warme Jacke im Winter.",
+  "en": "He wears a warm jacket in winter.",
+  "hu": "Télen meleg kabátot visel.",
+  "lt": "Žiemą jis dėvi šiltą striukę.",
+  "el": "Φοράει ένα ζεστό μπουφάν τον χειμώνα.",
+  "ja": "彼は冬に暖かいジャケットを着ています。"
+ },
+ {
+  "de": "Das Baby lacht und spielt mit Spielzeug.",
+  "en": "The baby is laughing and playing with toys.",
+  "hu": "A baba nevet és játékokkal játszik.",
+  "lt": "Kūdikis juokiasi ir žaidžia su žaislais.",
+  "el": "Το μωρό γελάει και παίζει με παιχνίδια.",
+  "ja": "赤ちゃんは笑っておもちゃで遊んでいます。"
+ },
+ {
+  "de": "Sie besucht ihre Großeltern jeden Sonntag.",
+  "en": "She visits her grandparents every Sunday.",
+  "hu": "Minden vasárnap meglátogatja a nagyszüleit.",
+  "lt": "Ji kiekvieną sekmadienį aplanko savo senelius.",
+  "el": "Επισκέπτεται τους παππούδες της κάθε Κυριακή.",
+  "ja": "彼女は毎週日曜日に祖父母を訪ねます。"
+ },
+ {
+  "de": "Der Fluss fließt ruhig durch die Stadt.",
+  "en": "The river flows calmly through the city.",
+  "hu": "A folyó nyugodtan folyik át a városon.",
+  "lt": "Upė ramiai teka per miestą.",
+  "el": "Το ποτάμι κυλάει ήρεμα μέσα από την πόλη.",
+  "ja": "川は静かに町を流れています。"
+ },
+ {
+  "de": "Wir pflanzen Blumen im Frühling.",
+  "en": "We plant flowers in spring.",
+  "hu": "Tavasszal virágokat ültetünk.",
+  "lt": "Pavasarį sodiname gėles.",
+  "el": "Φυτεύουμε λουλούδια την άνοιξη.",
+  "ja": "春に花を植えます。"
+ },
+ {
+  "de": "Die Uhr zeigt genau Mitternacht an.",
+  "en": "The clock shows exactly midnight.",
+  "hu": "Az óra pontosan éjfélt mutat.",
+  "lt": "Laikrodis rodo lygiai vidurnaktį.",
+  "el": "Το ρολόι δείχνει ακριβώς μεσάνυχτα.",
+  "ja": "時計はちょうど真夜中を指しています。"
+ },
+ {
+  "de": "Er repariert das kaputte Fahrrad selbst.",
+  "en": "He repairs the broken bicycle himself.",
+  "hu": "Saját maga javítja meg a tönkrement biciklit.",
+  "lt": "Jis pats taiso sugedusį dviratį.",
+  "el": "Επισκευάζει μόνος του το χαλασμένο ποδήλατο.",
+  "ja": "彼は壊れた自転車を自分で修理します。"
+ },
+ {
+  "de": "Das Konzert beginnt pünktlich um acht Uhr.",
+  "en": "The concert begins punctually at eight o'clock.",
+  "hu": "A koncert pontosan nyolc órakor kezdődik.",
+  "lt": "Koncertas prasideda tiksliai aštuntą valandą.",
+  "el": "Η συναυλία αρχίζει ακριβώς στις οκτώ.",
+  "ja": "コンサートは八時に時間通りに始まります。"
+ },
+ {
+  "de": "Sie tanzt wunderschön auf der Bühne.",
+  "en": "She dances beautifully on the stage.",
+  "hu": "Gyönyörűen táncol a színpadon.",
+  "lt": "Ji gražiai šoka scenoje.",
+  "el": "Χορεύει όμορφα πάνω στη σκηνή.",
+  "ja": "彼女はステージで美しく踊ります。"
+ },
+ {
+  "de": "Wir putzen das Haus am Samstag.",
+  "en": "We clean the house on Saturday.",
+  "hu": "Szombaton kitakarítjuk a házat.",
+  "lt": "Šeštadienį valome namus.",
+  "el": "Καθαρίζουμε το σπίτι το Σάββατο.",
+  "ja": "土曜日に家を掃除します。"
+ },
+ {
+  "de": "Ich fahre morgen mit dem Zug nach Berlin.",
+  "en": "I am taking the train to Berlin tomorrow.",
+  "hu": "Holnap vonattal megyek Berlinbe.",
+  "lt": "Rytoj važiuoju traukiniu į Berlyną.",
+  "el": "Παίρνω αύριο το τρένο για το Βερολίνο.",
+  "ja": "明日電車でベルリンへ行きます。"
+ },
+ {
+  "de": "Der Kaffee ist heute besonders stark.",
+  "en": "The coffee is especially strong today.",
+  "hu": "A kávé ma különösen erős.",
+  "lt": "Kava šiandien ypač stipri.",
+  "el": "Ο καφές είναι σήμερα ιδιαίτερα δυνατός.",
+  "ja": "今日のコーヒーは特に濃いです。"
+ },
+ {
+  "de": "Wir treffen uns um sieben am Bahnhof.",
+  "en": "We are meeting at the station at seven.",
+  "hu": "Hétkor találkozunk a pályaudvaron.",
+  "lt": "Susitinkame septintą valandą geležinkelio stotyje.",
+  "el": "Συναντιόμαστε στις επτά στον σταθμό.",
+  "ja": "七時に駅で会いましょう。"
+ },
+ {
+  "de": "Sie liest jeden Abend ein Buch.",
+  "en": "She reads a book every evening.",
+  "hu": "Minden este könyvet olvas.",
+  "lt": "Ji kiekvieną vakarą skaito knygą.",
+  "el": "Διαβάζει ένα βιβλίο κάθε βράδυ.",
+  "ja": "彼女は毎晩本を読みます。"
+ },
+ {
+  "de": "Das Wetter wird am Wochenende besser.",
+  "en": "The weather will get better at the weekend.",
+  "hu": "Hétvégén jobb lesz az idő.",
+  "lt": "Savaitgalį oras pagerės.",
+  "el": "Ο καιρός θα καλυτερέψει το σαββατοκύριακο.",
+  "ja": "週末は天気が良くなります。"
+ },
+ {
+  "de": "Er hat den Schlüssel zu Hause vergessen.",
+  "en": "He left the key at home.",
+  "hu": "Otthon felejtette a kulcsot.",
+  "lt": "Jis paliko raktą namie.",
+  "el": "Ξέχασε το κλειδί στο σπίτι.",
+  "ja": "彼は鍵を家に忘れました。"
+ },
+ {
+  "de": "Die Kinder spielen im Hof Fußball.",
+  "en": "The children are playing football in the yard.",
+  "hu": "A gyerekek fociznak az udvaron.",
+  "lt": "Vaikai žaidžia futbolą kieme.",
+  "el": "Τα παιδιά παίζουν ποδόσφαιρο στην αυλή.",
+  "ja": "子供たちが庭でサッカーをしています。"
+ },
+ {
+  "de": "Im Sommer fahren wir ans Meer.",
+  "en": "In summer we go to the sea.",
+  "hu": "Nyáron a tengerhez utazunk.",
+  "lt": "Vasarą važiuojame prie jūros.",
+  "el": "Το καλοκαίρι πηγαίνουμε στη θάλασσα.",
+  "ja": "夏には海へ行きます。"
+ },
+ {
+  "de": "Ich verstehe die Frage nicht ganz.",
+  "en": "I don't quite understand the question.",
+  "hu": "Nem egészen értem a kérdést.",
+  "lt": "Aš ne visai suprantu klausimą.",
+  "el": "Δεν καταλαβαίνω απόλυτα την ερώτηση.",
+  "ja": "その質問がよく分かりません。"
+ },
+ {
+  "de": "Bitte schließen Sie die Tür leise.",
+  "en": "Please close the door quietly.",
+  "hu": "Kérjük, csukja be halkan az ajtót.",
+  "lt": "Prašome tyliai uždaryti duris.",
+  "el": "Παρακαλώ κλείστε την πόρτα ήσυχα.",
+  "ja": "静かにドアを閉めてください。"
+ }
+]
