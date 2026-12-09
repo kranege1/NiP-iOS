@@ -108,7 +108,6 @@ final class HostServer {
         "de-DE": 0,   // Deutsch – keine Punkte
         "en-US": 1,
         "hu-HU": 2,
-        "lt-LT": 3,
         "el-GR": 4,
         "ja-JP": 5
     ]
@@ -572,14 +571,16 @@ final class HostServer {
 
             guard !text.isEmpty else { return }
 
-            // Ohne verbundenen Screen spricht das Host-Gerät selbst.
+            // Ohne verbundenen Screen spricht das Host-Gerät selbst mit der Zielsprachen-Stimme.
             if screens == 0 {
                 lastSpeakDebug = "host \(language.code) (kein Screen)"
                 DispatchQueue.main.async {
-                    SpeechService.shared.speak(text, language: language)
+                    SpeechService.shared.speakSystemOnly(text, language: language)
                 }
                 return
             }
+
+            broadcastToScreens(event: "speakStop", payload: [[String: Any]()])
 
             // Vorproduziertes Paket? Dann sofort (ohne Erzeugung) abspielen.
             if let bundled = bundledSpeechPath(text, language.code) {
@@ -905,7 +906,8 @@ final class HostServer {
             let areas = (query["areas"] ?? "").split(separator: ",").map(String.init)
             // 0 = freies Spiel ohne Ende
             let rounds = max(0, min(50, Int(query["rounds"] ?? "") ?? 5))
-            startAutoPlay(areas: areas, rounds: rounds)
+            let keepRound = (query["keepRound"] ?? "0") == "1"
+            startAutoPlay(areas: areas, rounds: rounds, keepCurrentRound: keepRound)
             respond(client, status: "200 OK", body: Data("{\"ok\":true}".utf8),
                     contentType: "application/json")
             return
@@ -937,6 +939,13 @@ final class HostServer {
             return
         }
 
+        if file == "mobile-theme.js" {
+            respond(client, status: "200 OK",
+                    body: Data(MobileTheme.scriptSource.utf8),
+                    contentType: "text/javascript; charset=utf-8")
+            return
+        }
+
         if file == "state" {
             respond(client, status: "200 OK", body: Data("{}".utf8),
                     contentType: "application/json")
@@ -950,7 +959,11 @@ final class HostServer {
         }
 
         if file.hasSuffix("html") || file.hasSuffix("htm") {
-            if let html = String(data: data, encoding: .utf8) {
+            if var html = String(data: data, encoding: .utf8) {
+                if file == "index.html" {
+                    let tag = "<script src=\"/mobile-theme.js?v=\(assetVersion)\"></script>"
+                    html = html.replacingOccurrences(of: "</body>", with: tag + "\n</body>")
+                }
                 respondHTML(client, html: cacheBusted(html), contentType: WebAssets.mimeType(for: file))
                 return
             }
@@ -1319,8 +1332,6 @@ final class HostServer {
         guard let entry = players.first(where: { $0.value.name == oldName }) else { return }
 
         var player = entry.value
-        var renamedBots = player.isBot
-        if player.name.hasPrefix("#"), !target.hasPrefix("#") { renamedBots = true }
         player.name = target
         players[entry.key] = player
 
@@ -1333,8 +1344,30 @@ final class HostServer {
                 answers[index].names[nameIndex] = target
             }
         }
+        if var list = shuffled {
+            for index in list.indices {
+                if let nameIndex = list[index].names.firstIndex(of: oldName) {
+                    list[index].names[nameIndex] = target
+                }
+            }
+            shuffled = list
+        }
         if ackPending.remove(oldName) != nil { ackPending.insert(target) }
-        if activityPlayer?["name"] as? String == oldName { activityPlayer?["name"] = target }
+        if activityPlayer?["name"] == oldName { activityPlayer?["name"] = target }
+        activityCandidates = activityCandidates.map { $0 == oldName ? target : $0 }
+        activityQueue = activityQueue.map { $0 == oldName ? target : $0 }
+        if lastActivityName == oldName { lastActivityName = target }
+        if aiUsers.remove(oldName) != nil {
+            aiUsers.insert(target)
+            UserDefaults.standard.set(Array(aiUsers), forKey: "nip.aiUsers")
+        }
+        if var results = lastResults, phase == .results {
+            let list = currentAnswerList()
+            results["lettered"] = lettered(from: list)
+            results["realGuesses"] = Array(realGuesses)
+            lastResults = results
+            broadcast(event: "revealAnswers", payload: [results])
+        }
         removalWork[oldName]?.cancel()
         removalWork[oldName] = nil
 
@@ -1442,30 +1475,11 @@ final class HostServer {
         return String(format: "%08x", hash)
     }
 
-    /// Vorproduziertes Audio aus dem App-Bundle (spr-<hash>-<sprache>.mp3).
-    /// Übersetzungen der SPRACHEN-Sätze (deutsch → Zielsprache).
-    private lazy var sprachenTranslations: [String: [String: String]] = {
-        guard let data = WebAssets.data(for: "sprachen.json"),
-              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
-            return [:]
-        }
-        var map: [String: [String: String]] = [:]
-        for entry in list {
-            guard let de = entry["de"] as? String else { continue }
-            var values: [String: String] = ["de-DE": de]
-            for (key, code) in [("en", "en-US"), ("hu", "hu-HU"), ("lt", "lt-LT"),
-                                ("el", "el-GR"), ("ja", "ja-JP")] {
-                if let text = entry[key] as? String, !text.isEmpty { values[code] = text }
-            }
-            map[de] = values
-        }
-        return map
-    }()
-
-    /// Text, der in der gewählten Sprache vorgelesen wird.
+    /// Vorproduziertes Audio aus dem App-Bundle (`spr-<hash>-<sprache>.mp3`).
+    /// In SPRACHEN-Runden wird der deutsche Satz bewusst NICHT übersetzt,
+    /// sondern mit der Stimme/Aussprache der gewählten Sprache vorgelesen.
     private func spokenText(for text: String, code: String) -> String {
-        guard isSprachenRound, code != "de-DE" else { return text }
-        return sprachenTranslations[text]?[code] ?? text
+        text
     }
 
     private func bundledSpeechPath(_ text: String, _ code: String) -> String? {
@@ -1555,12 +1569,14 @@ final class HostServer {
 
     /// Text fürs Vorlesen. Antworten erst, wenn die Abstimmung/Auflösung läuft
     /// oder alle geantwortet haben – vorher nur die Frage.
-    /// In ACTIVITY-Runden wird der geheime Begriff während `.question` nicht vorgelesen.
+    /// In ACTIVITY-Runden ist `currentQuestion` der geheime Begriff:
+    /// - `.question`: gar nichts vorlesen
+    /// - `.voting`: nur die Antwortoptionen (`Antwort A: …`), NICHT `Frage: <Begriff>`
+    /// - `.results`: alles (Begriff + Antworten)
     private func readAllText(includeAnswers: Bool? = nil) -> String {
         guard !currentQuestion.isEmpty else { return "" }
-        if includeAnswers == nil,
-           currentArea.lowercased().contains("activity"),
-           phase == .question {
+        let isActivity = currentArea.lowercased().contains("activity")
+        if includeAnswers == nil, isActivity, phase == .question {
             return ""
         }
         let withAnswers = includeAnswers ?? (phase == .voting || phase == .results || allAnswersSubmitted)
@@ -1569,7 +1585,9 @@ final class HostServer {
             if let last = trimmed.last, ".?!".contains(last) { return trimmed }
             return trimmed + "."
         }
-        var text = "Frage: " + sentence(currentQuestion) + " "
+        var text = (isActivity && phase != .results)
+            ? ""
+            : ("Frage: " + sentence(currentQuestion) + " ")
         guard withAnswers else { return text }
         let list = currentAnswerList()
         for (index, answer) in list.enumerated() {
@@ -1791,7 +1809,6 @@ final class HostServer {
             "finished": gameFinished,
             "adminId": adminID ?? "",
             "webVersion": assetVersion,
-            "translations": sprachenTranslations.count,
             "appVersion": (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
                 + " (" + (Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0") + ")",
             "standings": finalStandings,
@@ -2382,7 +2399,6 @@ final class HostServer {
             "finished": gameFinished,
             "adminId": adminID ?? "",
             "webVersion": assetVersion,
-            "translations": sprachenTranslations.count,
             "appVersion": (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
                 + " (" + (Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0") + ")",
             "standings": finalStandings,
@@ -2407,7 +2423,28 @@ final class HostServer {
         players.values.contains { !$0.isBot && !$0.offline && $0.id != adminID }
     }
 
-    private func startAutoPlay(areas: [String], rounds: Int) {
+    private func startAutoPlay(areas: [String], rounds: Int, keepCurrentRound: Bool = false) {
+        if keepCurrentRound {
+            if autoEnabled {
+                autoAreas = areas
+                autoRounds = max(0, rounds)
+                persist()
+                return
+            }
+            if roundActive {
+                autoEnabled = true
+                autoRounds = max(0, rounds)
+                autoAreas = areas
+                if phase == .question || phase == .voting {
+                    autoCheckProgress()
+                } else if phase == .results {
+                    scheduleAdvanceIfEveryoneReady()
+                }
+                persist()
+                return
+            }
+        }
+
         // Alte Runde vollständig verwerfen – sonst startet die Automatik
         // mitten in einer laufenden Abstimmung.
         resetRoundState()

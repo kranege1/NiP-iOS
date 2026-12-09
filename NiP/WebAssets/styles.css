@@ -3,7 +3,7 @@ body {
     margin: 0;
     padding: 20px;
     min-height: 100vh;
-    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/NiP_back.jpg') center/cover fixed;
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/NiP_back.jpg') center/cover no-repeat;
     color: white;
     text-align: center;
     position: relative;
@@ -62,7 +62,10 @@ textarea {
     background: rgba(255,255,255,0.4);
     color: rgb(255, 255, 255);
     box-sizing: border-box;
-    caret-color: #000000;
+    caret-color: #FF9F0A;
+    -webkit-user-select: text;
+    user-select: text;
+    touch-action: manipulation;
     resize: vertical;
     min-height: 44px;
 }
@@ -303,8 +306,6 @@ button.read {
     padding: 16px;
     text-align: center;
     z-index: 2;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
 }
 
 .answers-mask.visible {

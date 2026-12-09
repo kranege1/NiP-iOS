@@ -27,21 +27,21 @@
     #reloadBtn{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,0.08);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
     #reloadBtn:hover{background:rgba(255,255,255,0.06)}
     /* floating fullscreen button bottom-right */
-    main{display:grid;grid-template-columns:2.2fr 1fr;grid-template-rows:auto 1fr;gap:8px;align-items:start;padding:0;min-height:0;overflow:hidden}
+    main{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(300px,1fr);grid-template-rows:auto 1fr;gap:8px;align-items:start;padding:0;min-height:0;overflow:hidden}
     /* make boxes slightly translucent so the background image is visible */
     .box{background:linear-gradient(180deg, var(--card-soft), rgba(5,18,28,0.75));padding:12px 14px;border-radius:var(--radius);box-shadow:var(--shadow);-webkit-backdrop-filter: blur(6px);backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,0.04);overflow:hidden;display:flex;flex-direction:column}
     .box-header{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-shrink:0}
     .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);padding:4px 10px;border-radius:999px;font-size:11px;color:var(--muted);white-space:nowrap}
     .pill strong{color:var(--text);font-size:14px}
     #questionBox{grid-column:1/2;grid-row:1/2;}
-    #questionBox h2{margin:0;font-size:clamp(26px,4.2vw,42px);line-height:1.12}
-    #currentArea{color:var(--muted);font-size:clamp(13px,1.5vw,18px);margin-top:3px}
-    .players{height:100%;display:flex;flex-direction:column;gap:8px;grid-column:2/3;grid-row:1/3;min-height:0}
-    #playersList{list-style:none;padding:0;margin:4px 0 0;font-size:clamp(14px,1.6vw,18px)}
-    .actions-table{width:100%;border-collapse:collapse;margin-top:4px}
+    #questionBox h2{margin:0;font-size:clamp(20px,3.1vw,34px);line-height:1.12}
+    #currentArea{color:var(--muted);font-size:clamp(13px,1.4vw,17px);margin-top:3px}
+    .players{height:100%;display:flex;flex-direction:column;gap:8px;grid-column:2/3;grid-row:1/3;min-height:0;box-sizing:border-box}
+    #playersList{list-style:none;padding:0;margin:4px 0 0;font-size:clamp(12px,1.25vw,16px)}
+    .actions-table{width:100%;border-collapse:collapse;margin-top:4px;table-layout:auto}
     .actions-table thead{background:rgba(255,255,255,0.04)}
-    .actions-table th,.actions-table td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)}
-    .actions-table th{font-weight:700;color:var(--muted);font-size:12px;letter-spacing:0.4px}
+    .actions-table th,.actions-table td{padding:7px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .actions-table th{font-weight:700;color:var(--muted);font-size:11px;letter-spacing:0.2px;white-space:nowrap}
     .actions-table td.name-cell{font-weight:700;color:var(--text)}
     .actions-table td.points-cell{color:var(--accent-2);font-weight:800}
     .status-yes{color:#00d084;font-weight:900}
@@ -52,16 +52,16 @@
     .badge.success{background:rgba(0,208,132,0.14);color:#00d084}
     .badge.info{background:rgba(33,150,243,0.18);color:#7ec7ff}
     .answers{display:flex;flex-direction:column;grid-column:1/2;grid-row:2/3;min-height:0;overflow:hidden;flex:1}
-    .answers pre{white-space:pre-wrap;margin:5px 0;padding:10px 14px;background:rgba(255,255,255,0.02);border-radius:12px;display:flex;align-items:center;gap:12px;font-size:clamp(18px,2.2vw,28px);border:1px solid rgba(255,255,255,0.04);line-height:1.22}
+    .answers pre{white-space:pre-wrap;margin:3px 0;padding:7px 12px;background:rgba(255,255,255,0.02);border-radius:12px;display:flex;align-items:center;gap:10px;font-size:clamp(15px,1.85vw,23px);border:1px solid rgba(255,255,255,0.04);line-height:1.18}
     .answers pre.correct-answer{background:linear-gradient(135deg, rgba(76,175,80,0.25), rgba(76,175,80,0.15));border:2px solid #4caf50;box-shadow:0 0 20px rgba(76,175,80,0.4)}
-    .letter{display:inline-flex;align-items:center;justify-content:center;min-width:50px;max-width:50px;text-align:center;font-weight:900;background:rgba(255,255,255,0.06);padding:9px;border-radius:10px;font-size:20px;flex-shrink:0}
+    .letter{display:inline-flex;align-items:center;justify-content:center;min-width:42px;max-width:42px;text-align:center;font-weight:900;background:rgba(255,255,255,0.06);padding:6px;border-radius:10px;font-size:18px;flex-shrink:0}
     .vote-count{margin-left:auto;background:var(--accent); padding:6px 10px;border-radius:10px;color:#00221a;font-weight:800;font-size:13px;box-shadow:0 6px 14px rgba(0,0,0,0.35)}
     .meta{color:var(--muted);font-size:15px;letter-spacing:0.1px}
-    #answersContainer{flex:1;overflow:auto;padding-right:4px;margin-top:2px;display:flex;flex-direction:column;min-height:0}
+    #answersContainer{flex:1;overflow:auto;padding-right:4px;padding-bottom:18px;margin-top:2px;display:flex;flex-direction:column;min-height:0}
     #votesBox,#pointsBox{background:transparent}
-    .players .actions-table { font-size: clamp(14px,1.5vw,18px); }
-    .players .actions-table thead th { padding: 9px 10px; font-size: 0.92em; }
-    .players .actions-table tbody td { padding: 9px 10px; font-size: 0.95em; }
+    .players .actions-table { font-size: clamp(12px,1.15vw,15px); }
+    .players .actions-table thead th { padding: 7px 6px; font-size: 0.9em; }
+    .players .actions-table tbody td { padding: 7px 6px; font-size: 0.95em; }
 
     /* Responsive: stack on narrow screens */
     @media (max-width:900px){

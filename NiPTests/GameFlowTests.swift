@@ -327,8 +327,10 @@ final class GameFlowTests: XCTestCase {
 
         _ = try await getJSON("api/speak?lang=ja-JP")
         let (speakLang, _) = try await screen.waitForEvent("speak", from: cursor)
-        let audioURL = speakLang.firstDict?["url"] as? String ?? ""
-        XCTAssertFalse(audioURL.isEmpty, "SPRACHEN-Runde soll vorproduzierte Audio-URL an Screen senden")
+        XCTAssertEqual(speakLang.firstDict?["language"] as? String, "ja-JP")
+        XCTAssertEqual(speakLang.firstDict?["local"] as? Bool, true)
+        let spokenGermanText = speakLang.firstDict?["text"] as? String ?? ""
+        XCTAssertFalse(spokenGermanText.isEmpty, "SPRACHEN-Runde soll den deutschen Originalsatz mit Zielsprachen-Stimme vorlesen")
 
         // 2) ACTIVITY-Runde: /api/speak/all darf den geheimen Begriff in .question nicht vorlesen
         _ = try await getJSON("api/reset")
@@ -371,6 +373,14 @@ final class GameFlowTests: XCTestCase {
         screenCursor = afterVoteStart
         let options = voteStart.firstDict?["lettered"] as? [[String: Any]] ?? []
         XCTAssertGreaterThanOrEqual(options.count, 2)
+
+        // Vorlesen während .voting in ACTIVITY darf nur die Optionen vorlesen, NICHT "Frage: <Begriff>"
+        _ = try await getJSON("api/speak/all")
+        let (speakVoting, afterSpeakVoting) = try await screen.waitForEvent("speak", from: screenCursor)
+        screenCursor = afterSpeakVoting
+        let spokenVoting = speakVoting.firstDict?["text"] as? String ?? ""
+        XCTAssertTrue(spokenVoting.contains("Antwort A:"))
+        XCTAssertFalse(spokenVoting.contains("Frage:"), "In ACTIVITY darf vor der Auflösung der geheime Begriff nicht als Frage vorgelesen werden")
 
         // Lange genug warten, damit der Bot abstimmt (1.0–2.5s):
         // Abstimmung darf trotzdem NICHT beendet sein, bevor der zuschauende Mensch abstimmt!
@@ -433,5 +443,67 @@ final class GameFlowTests: XCTestCase {
         let diag = try await getJSON("api/diagnostics")
         XCTAssertEqual(diag["phase"] as? String, "results")
         XCTAssertNotNil(diag["results"] as? [String: Any], "Ergebnisse müssen in /api/diagnostics auch ohne Screen verfügbar sein")
+    }
+
+    func testAutoPlayKeepRoundEnablesAutoAdvanceWithoutResettingActiveRound() async throws {
+        let player = try await connectPlayer(name: "*Hias", id: "host-keep")
+        let cursor = player.eventCount
+        _ = try await getJSON("api/autoplay/start?areas=Natur&rounds=2&keepRound=1")
+
+        let (q1, _) = try await player.waitForEvent("questionSent", from: cursor)
+        XCTAssertNotNil(q1.firstDict?["question"])
+
+        // Zweiter Aufruf mit keepRound=1 während laufender Runde darf sie nicht zurücksetzen
+        _ = try await getJSON("api/autoplay/start?areas=Natur&rounds=2&keepRound=1")
+        let state = try await getJSON("api/autoplay")
+        XCTAssertEqual(state["enabled"] as? Bool, true)
+        XCTAssertEqual(state["phase"] as? String, "question")
+    }
+
+    func testRenamePlayerDuringRoundUpdatesAnswersVotesAndResults() async throws {
+        let screen = try await connectScreen()
+        let admin = TestWSClient(url: wsURL(query: "admin=1"), session: session)
+        try await admin.emit("adminConnect")
+        _ = try await admin.waitForEvent("adminJoined")
+
+        let player = try await connectPlayer(name: "Alt", id: "rename-1")
+        try await admin.emit("setBots", 1)
+        var screenCursor = screen.eventCount
+        _ = try await getJSON("api/autoplay/start?areas=Natur&rounds=1")
+
+        _ = try await screen.waitForEvent("questionSent", from: screenCursor)
+        screenCursor = screen.eventCount
+
+        // Spieler antwortet als "Alt" und wird danach auf "Neu" umbenannt
+        try await player.emit("submitAnswer", "Eine umbenannte Antwort")
+        let (voteStart, afterVoteStart) = try await screen.waitForEvent("votingStarted", from: screenCursor)
+        screenCursor = afterVoteStart
+
+        let playerCursor = player.eventCount
+        _ = try await getJSON("api/player/setname?name=Alt&new=Neu")
+        let (renamed, _) = try await player.waitForEvent("nameChanged", from: playerCursor)
+        XCTAssertEqual(renamed.args.first as? String, "Neu")
+
+        let options = voteStart.firstDict?["lettered"] as? [[String: Any]] ?? []
+        let pick = try XCTUnwrap(options.first { ($0["text"] as? String) != "Eine umbenannte Antwort" } ?? options.first)
+        try await player.emit("submitVote", try XCTUnwrap(pick["letter"] as? String))
+
+        let (reveal, _) = try await screen.waitForEvent("revealAnswers", from: screenCursor)
+        let lettered = reveal.firstDict?["lettered"] as? [[String: Any]] ?? []
+        let ownRow = lettered.first { ($0["text"] as? String) == "Eine umbenannte Antwort" }
+        XCTAssertEqual(ownRow?["name"] as? String, "Neu", "Antwort-Autor in shuffled/revealAnswers muss auf 'Neu' aktualisiert sein")
+        XCTAssertFalse(lettered.contains { ($0["name"] as? String) == "Alt" })
+    }
+
+    func testBrowserIndexIncludesMobileThemeAndServesScript() async throws {
+        let (indexData, _) = try await session.data(from: baseURL)
+        let html = String(decoding: indexData, as: UTF8.self)
+        XCTAssertTrue(html.contains("/mobile-theme.js"), "Browser-Spielseite muss MobileTheme laden")
+
+        let themeURL = URL(string: "mobile-theme.js", relativeTo: baseURL)!.absoluteURL
+        let (themeData, response) = try await session.data(from: themeURL)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+        let script = String(decoding: themeData, as: UTF8.self)
+        XCTAssertTrue(script.contains("nip-ios-theme"))
     }
 }

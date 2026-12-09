@@ -172,9 +172,13 @@ struct RoleShell: View {
             // umziehen, sonst hängt sie am alten Port fest.
             if isHost, let base = host.baseURL {
                 if adminMode == .play, let playerTab { playerTab.load(baseURL: base) }
+                ensureAutoPlayForPlayMode()
             }
         }
-        .onChange(of: adminMode) { _, _ in ensurePlayerTab() }
+        .onChange(of: adminMode) { _, _ in
+            ensurePlayerTab()
+            ensureAutoPlayForPlayMode()
+        }
 
         .onDisappear { monitor.stop() }
         .task(id: isHost) {
@@ -194,11 +198,6 @@ struct RoleShell: View {
             switch sheet {
             case .settings:
                 SettingsView(settings: settings, host: isHost ? host : nil) { activeSheet = nil }
-            case .autoPlay:
-                AutoPlayView(host: host, settings: settings, monitor: monitor) {
-                    activeSheet = nil
-                }
-
             case .areas:
                 NavigationStack {
                     AreaSelectionView(areas: TermPool.areas,
@@ -206,6 +205,14 @@ struct RoleShell: View {
                                         get: { Set(settings.autoAreas) },
                                         set: { settings.autoAreas = Array($0) }
                                       )) { _ in }
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Fertig") {
+                                    activeSheet = nil
+                                    ensureAutoPlayForPlayMode()
+                                }
+                            }
+                        }
                 }
 
             case .diagnostics:
@@ -252,7 +259,7 @@ struct RoleShell: View {
             host: host,
             settings: settings,
             monitor: monitor,
-            openAutoPlay: { activeSheet = .autoPlay },
+            openAreas: { activeSheet = .areas },
             openDiagnostics: { activeSheet = .diagnostics },
             openQR: { activeSheet = .qr }
         )
@@ -429,6 +436,7 @@ struct RoleShell: View {
     }
 
     private func ensurePlayerTab() {
+        ensureAutoPlayForPlayMode()
         guard isHost, adminMode == .play, playerTab == nil, let baseLocalURL = baseURL else { return }
         var components = URLComponents(url: baseLocalURL, resolvingAgainstBaseURL: false)
         components?.queryItems = [URLQueryItem(name: "host", value: "1")]
@@ -436,6 +444,20 @@ struct RoleShell: View {
         playerTab = makeTab(role: .player, baseURL: url,
                             playerName: nil,
                             prefillName: settings.hostPlayerName)
+    }
+
+    private func ensureAutoPlayForPlayMode() {
+        guard isHost, adminMode == .play, let base = host.baseURL else { return }
+        var components = URLComponents(url: base.appendingPathComponent("api/autoplay/start"),
+                                       resolvingAgainstBaseURL: false)
+        let rounds = settings.autoFreePlay ? 0 : settings.autoRounds
+        components?.queryItems = [
+            URLQueryItem(name: "areas", value: settings.autoAreas.joined(separator: ",")),
+            URLQueryItem(name: "rounds", value: String(rounds)),
+            URLQueryItem(name: "keepRound", value: "1")
+        ]
+        guard let url = components?.url else { return }
+        URLSession.shared.dataTask(with: url).resume()
     }
 
     private func buildTab(with url: URL) {
@@ -480,7 +502,7 @@ enum AdminMode: Hashable {
 }
 
 enum ActiveSheet: String, Identifiable {
-    case settings, qr, diagnostics, autoPlay, areas
+    case settings, qr, diagnostics, areas
     var id: String { rawValue }
 }
 
@@ -754,7 +776,7 @@ struct HostSpeakBar: View {
     @State private var stage = ""
 
     private static let shortCodes: [String: String] = [
-        "de-DE": "DE", "en-US": "EN", "lt-LT": "LT",
+        "de-DE": "DE", "en-US": "EN",
         "el-GR": "GR", "hu-HU": "HU", "ja-JP": "JA"
     ]
 
@@ -840,8 +862,8 @@ struct HostSpeakBar: View {
     private func speak(_ language: SpeechService.Language) {
         speaking = language.code
         Task {
-            let screens = await askScreen(toSpeak: language.code)
-            if screens == 0 {
+            let ok = await askScreen(toSpeak: language.code)
+            if !ok {
                 let text = question.isEmpty ? "Noch keine Frage gesendet" : question
                 SpeechService.shared.speakSystemOnly(text, language: language)
             }
@@ -850,16 +872,16 @@ struct HostSpeakBar: View {
         }
     }
 
-    private func askScreen(toSpeak code: String) async -> Int {
-        guard let baseURL else { return 0 }
+    private func askScreen(toSpeak code: String) async -> Bool {
+        guard let baseURL else { return false }
         var components = URLComponents(url: baseURL.appendingPathComponent("api/speak"),
                                        resolvingAgainstBaseURL: false)
         components?.queryItems = [URLQueryItem(name: "lang", value: code)]
         guard let url = components?.url,
               let (data, _) = try? await URLSession.shared.data(from: url),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let screens = root["screens"] as? Int else { return 0 }
-        return screens
+              root["queued"] as? Bool == true else { return false }
+        return true
     }
 
 }

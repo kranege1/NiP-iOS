@@ -592,7 +592,35 @@ function renderAnswersWithVotes(realIndex, reveal = false) {
     if (isRealAnswer) { container.classList.add('nip-real-pulse'); }
   });
   staggerOptions(reveal);
+  fitLiveAnswers();
 }
+
+function fitLiveAnswers() {
+  if (!answersContainer) { return; }
+  var items = answersContainer.querySelectorAll('pre');
+  if (!items.length) { return; }
+  // Erst auf Standard zurücksetzen, dann bei Bedarf schrittweise verdichten
+  items.forEach(function (el) {
+    el.style.fontSize = '';
+    el.style.padding = '';
+    el.style.margin = '';
+  });
+  var steps = [
+    { font: 'clamp(14px,1.6vw,19px)', pad: '5px 10px', margin: '2px 0' },
+    { font: 'clamp(13px,1.35vw,16px)', pad: '4px 9px', margin: '2px 0' },
+    { font: 'clamp(12px,1.15vw,14px)', pad: '3px 8px', margin: '1px 0' }
+  ];
+  for (var i = 0; i < steps.length; i++) {
+    if (answersContainer.scrollHeight <= answersContainer.clientHeight + 2) { break; }
+    var s = steps[i];
+    items.forEach(function (el) {
+      el.style.fontSize = s.font;
+      el.style.padding = s.pad;
+      el.style.margin = s.margin;
+    });
+  }
+}
+window.addEventListener('resize', fitLiveAnswers);
 
 socket.on('roundEnded', () => {
   console.log('[SCREEN] event roundEnded');
@@ -908,9 +936,10 @@ if (reloadBtn) {
   var pianoReady = false;
 
   function midiForNoteName(name) {
-    var m = /^([A-G]#?)(-?\d)$/.exec(name || '');
+    var m = /^([A-G])(#|s)?(-?\d)$/.exec(name || '');
     if (!m) { return 60; }
-    return (parseInt(m[2], 10) + 1) * 12 + NOTE_INDEX[m[1]];
+    var key = m[1] + (m[2] ? '#' : '');
+    return (parseInt(m[3], 10) + 1) * 12 + NOTE_INDEX[key];
   }
 
   function freqToMidi(freq) {
@@ -1560,6 +1589,7 @@ if (reloadBtn) {
       '.nip-bestlie b{color:#ffd479}',
       '.nip-history{position:fixed;left:16px;bottom:16px;z-index:2147482800;display:flex;flex-direction:column;gap:6px;',
       'font:600 13px -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.75);pointer-events:none}',
+      '.nip-history.in-sidebar{position:static;margin-top:auto;padding-top:8px;gap:5px;font-size:12px;}',
       '.nip-history .item{background:rgba(8,10,16,.55);border:1px solid rgba(255,255,255,.12);',
       'padding:6px 10px;border-radius:10px;animation:nipHistoryIn .35s ease both}'
     ].join('');
@@ -1584,7 +1614,7 @@ if (reloadBtn) {
 
     var stage = document.createElement('div');
     stage.className = 'nip-stage';
-    // Podium: 2., 1., 3.
+    // Podium: 2., 1., 3. — gestaffelt enthüllt in Reihenfolge 3 -> 2 -> 1
     [1, 0, 2].forEach(function (index) {
       var p = standings[index];
       if (!p) { return; }
@@ -1592,7 +1622,8 @@ if (reloadBtn) {
       step.className = 'nip-step';
       var height = index === 0 ? 190 : (index === 1 ? 150 : 120);
       step.style.height = height + 'px';
-      step.style.animationDelay = (index === 0 ? 0.15 : 0.3) + 's';
+      var delay = index === 2 ? 0.15 : (index === 1 ? 0.85 : 1.55);
+      step.style.animationDelay = delay + 's';
       var medal = index === 0 ? '🥇' : (index === 1 ? '🥈' : '🥉');
       step.innerHTML = '<div class="nip-badge">' + medal + '</div>' +
         '<div class="name" style="color:' + (p.color || '#fff') + '">' + safeText(p.name) + '</div>' +
@@ -1600,6 +1631,11 @@ if (reloadBtn) {
       stage.appendChild(step);
     });
     el.appendChild(stage);
+
+    // Kurzer Fanfaren-Akkord, wenn Platz 1 landet
+    if (standings[0]) {
+      setTimeout(function () { chime(standings[0].points || 20, 10); }, 1550);
+    }
 
     // Vollständige Liste aller Spieler (auch ab Platz 4)
     if (standings.length > 0) {
@@ -1661,11 +1697,15 @@ if (reloadBtn) {
       if (el) { el.remove(); }
       return;
     }
+    var sidebar = document.querySelector('aside.players');
     if (!el) {
       el = document.createElement('div');
       el.id = 'nip-history';
-      el.className = 'nip-history';
-      document.body.appendChild(el);
+      el.className = sidebar ? 'nip-history in-sidebar' : 'nip-history';
+      (sidebar || document.body).appendChild(el);
+    } else if (sidebar && el.parentNode !== sidebar) {
+      el.className = 'nip-history in-sidebar';
+      sidebar.appendChild(el);
     }
     el.innerHTML = items.map(function (item, index) {
       var q = safeText(item.question || '');

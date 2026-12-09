@@ -166,6 +166,7 @@ final class WebTab: NSObject, ObservableObject, Identifiable, WKNavigationDelega
 
         webView.configuration.userContentController.add(self, name: "nip")
         webView.navigationDelegate = self
+        webView.tintColor = .systemOrange
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = false
         webView.isOpaque = false
@@ -346,6 +347,21 @@ extension WebTab: WKScriptMessageHandler {
                   let language = body["language"] as? String {
             let local = body["local"] as? Bool ?? false
             onSpeak?(text, language, local)
+        } else if type == "haptic", let kind = body["kind"] as? String {
+            switch kind {
+            case "light":
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            case "medium":
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            case "success":
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            case "warning":
+                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            case "error":
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+            default:
+                break
+            }
         }
     }
 }

@@ -12,7 +12,7 @@ struct HostControlView: View {
     @ObservedObject var settings: AppSettings
     @ObservedObject var monitor: PlayerStatusMonitor
 
-    let openAutoPlay: () -> Void
+    let openAreas: () -> Void
     let openDiagnostics: () -> Void
     let openQR: () -> Void
 
@@ -50,30 +50,26 @@ struct HostControlView: View {
 
     var body: some View {
         Form {
-            // MARK: Immer sichtbar – Start & Schnellzugriff
+            // MARK: Themengebiete
             Section {
-                Button(action: openAutoPlay) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "play.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(.orange)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Automatik starten")
-                                .font(.headline)
-                            Text("Fragen, Runden und Ablauf automatisch")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 4)
+                Button(action: openAreas) {
+                    HStack {
+                        Label("Themengebiete", systemImage: "square.grid.2x2")
+                        Spacer()
+                        Text(settings.autoAreas.isEmpty ? "Alle" : "\(settings.autoAreas.count) gewählt")
+                            .foregroundStyle(.secondary)
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.tertiary)
                     }
-                    .padding(.vertical, 4)
                 }
                 .buttonStyle(.plain)
             } header: {
-                Text("Spiel starten")
+                Text("Themengebiete")
+            } footer: {
+                Text(settings.autoAreas.isEmpty
+                     ? "Alle Spielarten aktiv."
+                     : "Nur die gewählten Bereiche kommen vor.")
             }
 
             Section {
@@ -560,9 +556,8 @@ struct HostControlView: View {
         let text = currentQuestion.isEmpty ? "Noch keine Frage gesendet" : currentQuestion
         speakingLanguage = language.code
         Task {
-            let screens = await askScreen(toSpeak: language.code)
-            // Nur lokal sprechen, wenn kein Screen verbunden ist (sonst Doppelton).
-            if screens == 0 {
+            let ok = await askScreen(toSpeak: language.code)
+            if !ok {
                 SpeechService.shared.speakSystemOnly(text, language: language)
             }
             try? await Task.sleep(for: .seconds(1.0))
@@ -570,17 +565,17 @@ struct HostControlView: View {
         }
     }
 
-    /// Stößt das Sprechen am Screen an; liefert die Anzahl verbundener Screens.
-    private func askScreen(toSpeak code: String) async -> Int {
-        guard let base = host.baseURL else { return 0 }
+    /// Stößt das Sprechen am Screen (oder ohne Screen am Host) an.
+    private func askScreen(toSpeak code: String) async -> Bool {
+        guard let base = host.baseURL else { return false }
         var components = URLComponents(url: base.appendingPathComponent("api/speak"),
                                        resolvingAgainstBaseURL: false)
         components?.queryItems = [URLQueryItem(name: "lang", value: code)]
-        guard let url = components?.url else { return 0 }
+        guard let url = components?.url else { return false }
         guard let (data, _) = try? await URLSession.shared.data(from: url),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let screens = root["screens"] as? Int else { return 0 }
-        return screens
+              root["queued"] as? Bool == true else { return false }
+        return true
     }
 
     private func call(_ path: String, _ query: [String: String]) {

@@ -160,8 +160,8 @@ echte Antwort für den reinen Host – sie verlässt das Gerät nicht.
 
 ## Sprachausgabe (nativ)
 
-Unter *Leitung → Sprachen* liegen sechs Vorlese-Tasten (Deutsch, Englisch,
-Litauisch, Griechisch, Ungarisch, Japanisch). Sie lesen die aktuelle Frage über
+Unter *Leitung → Vorlesen & Musik* liegen fünf Vorlese-Tasten (Deutsch, Englisch,
+Griechisch, Ungarisch, Japanisch). Sie lesen die aktuelle Frage über
 `AVSpeechSynthesizer` vor – die Web-Ausgabe (`speechSynthesis`) funktioniert im
 WKWebView nicht. Fehlt eine Stimme auf dem Gerät, ist die Taste ausgegraut;
 Zusätzliche Stimmen lassen sich unter *iOS-Einstellungen → Bedienungshilfen →
@@ -207,7 +207,7 @@ manuelle Fragenwahl, Sprachtasten und das Überschreiben der echten Antwort.
 
 | Engine | Sprachen |
 |---|---|
-| Apple (System) | Deutsch, Englisch, Litauisch, Griechisch, Ungarisch, Japanisch |
+| Apple (System) | Deutsch, Englisch, Griechisch, Ungarisch, Japanisch |
 | DeepSeek | Mandarin, Kantonesisch, Englisch, Japanisch, Koreanisch, Malaiisch |
 | Cloud (OpenAI-kompatibel) | wie Apple (alle Sprachen über eine Stimme) |
 
@@ -227,7 +227,7 @@ die Systemstimme.
 
 *Einstellungen → Cloud-Stimme*: OpenAI-kompatible Sprachausgabe
 (`POST /v1/audio/speech`, Standard `gpt-4o-mini-tts`, Stimme `alloy`). Sie spricht
-viele Sprachen inkl. Deutsch, Griechisch, Ungarisch und Litauisch. Ist sie aus
+viele Sprachen inkl. Deutsch, Griechisch und Ungarisch. Ist sie aus
 oder schlägt der Aufruf fehl, spricht automatisch die beste Systemstimme.
 
 Hinweis: Die DeepSeek-TTS (`/v1/tools/tts`, Stimmen `stella`/`tide`) kann nur
@@ -390,24 +390,7 @@ Timeouts: Key-Check 12 s, TTS-Erzeugung 45 s. Die TTS-Anfrage läuft über
 nicht in einen Timeout läuft; scheitert das, wird `generateContent` versucht.
 Diagnose: `GET /api/tts/test` liefert `{ok, bytes/error, seconds}`.
 
-## Offline-Sprachpaket (SPRACHEN)
-
-Alle **60 SPRACHEN-Sätze** liegen vorproduziert in **6 Sprachen** als MP3 im
-App-Bundle (`WebAssets/sprachen-audio/spr-<hash>-<sprache>.mp3`, 360 Dateien,
-9,3 MB). Der Host erkennt sie über einen FNV-1a-Hash des Satzes und liefert die
-Datei sofort aus (`/spr-<hash>-<sprache>.mp3`) – keine Synthese, keine
-Wartezeit, unabhängig von den Stimmen des iPads. Fehlt ein Satz, greift die
-Live-Erzeugung (Screen-Systemstimme) als Fallback.
-
-Stimmen beim Erzeugen: Anna Premium (de), Ava Premium (en), Melina (el),
-Tünde (hu), Kyoko (ja), Ona (lt). Der deutsche Satz wird bewusst mit der
-Aussprache der Zielsprache gesprochen.
-
-**Litauisch:** Die macOS-Stimme „Ona" liest lateinischen Text fast wie Deutsch,
-weil sich die Schreibweisen ähneln. Deshalb wird der Satz für die litauischen
-Dateien in **litauische Schreibweise** übertragen (sch→š, z→c, w→v, ei→ej,
-ie→y, ch→h, ä/ö/ü→e/io/iu). Erst dadurch wird die litauische Aussprache
-deutlich hörbar.
+**Offline-Sprachpaket (`sprachen-audio/`):** Alle **60 SPRACHEN-Sätze** liegen auf Deutsch als MP3 im App-Bundle (`spr-<hash>-de-DE.mp3`). Fremdsprachige Aussprachen werden live über die Zielsprachen-Stimme erzeugt.
 
 ## UX-Details (aktueller Stand)
 
@@ -548,11 +531,12 @@ nach unten und dann **kracht die neue Punktzahl von oben in die alte**:
 
 ## SPRACHEN-Runde
 
-Der Satz wird **nicht angezeigt**. Spieler und Screen sehen
-„🔊 Hörsatz – hör gut zu". **Vorgelesen wird nur auf Knopfdruck des Admins**
-(Sprechleiste/Toolbar/Leitung) – kein automatisches Vorlesen beim Rundenstart.
-Über die Sprachknöpfe lässt sich der Satz beliebig oft in jeder Sprache
-wiederholen; die Audio-Dateien kommen aus dem Offline-Paket.
+Der deutsche Satz wird **nicht angezeigt** und **nicht übersetzt** – er wird
+bewusst mit der Aussprache/Stimme der gewählten Zielsprache vorgelesen, sodass
+er schwer zu verstehen ist. Spieler und Screen sehen „🔊 Hörsatz – hör gut zu".
+**Vorgelesen wird nur auf Knopfdruck des Admins** (Sprechleiste/Leitung) – kein
+automatisches Vorlesen beim Rundenstart. Über die Sprachknöpfe lässt sich der
+Satz beliebig oft in jeder Aussprache wiederholen.
 
 **Punkte nach vereinbarter Stufe:** Die Gruppe einigt sich auf eine Sprachstufe
 (z. B. LT · 3). Der Admin spielt sie einmal ab – die Stufe wird in der Sprechleiste
@@ -566,13 +550,12 @@ wechseln; **mit der ersten Antwort wird sie gesperrt** (spätere Wiedergaben
 | Deutsch | 0 |
 | Englisch | 1 |
 | Ungarisch | 2 |
-| Litauisch | 3 |
 | Griechisch | 4 |
 | Japanisch | 5 |
 
 Je später (nach einer leichteren Sprache) die Antwort kommt, desto weniger
 Punkte gibt es. Die Sprechleiste zeigt die Werte direkt an und ist **nach Punkten sortiert**:
-DE 0 · EN 1 · HU 2 · LT 3 · GR 4 · JA 5 (gilt auch für die Sprachknöpfe in der
+DE 0 · EN 1 · HU 2 · GR 4 · JA 5 (gilt auch für die Sprachknöpfe in der
 Leitung).
 
 **Abstimmung bleibt unverändert:** Autor bekommt 3 Punkte je Stimme, richtige

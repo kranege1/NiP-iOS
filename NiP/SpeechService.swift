@@ -79,7 +79,6 @@ final class SpeechService {
     private static let systemLanguages: [Language] = [
         Language(id: "de", title: "Deutsch", code: "de-DE"),
         Language(id: "en", title: "Englisch", code: "en-US"),
-        Language(id: "lt", title: "Litauisch", code: "lt-LT"),
         Language(id: "el", title: "Griechisch", code: "el-GR"),
         Language(id: "hu", title: "Ungarisch", code: "hu-HU"),
         Language(id: "ja", title: "Japanisch", code: "ja-JP")
@@ -463,7 +462,7 @@ final class SpeechService {
 
     /// Punktwerte der SPRACHEN-Runde (auch Sortierreihenfolge der Knöpfe).
     static let sprachenPoints: [String: Int] = [
-        "de-DE": 0, "en-US": 1, "hu-HU": 2, "lt-LT": 3, "el-GR": 4, "ja-JP": 5
+        "de-DE": 0, "en-US": 1, "hu-HU": 2, "el-GR": 4, "ja-JP": 5
     ]
 
     /// Sprachen nach aufsteigendem Punktwert (leicht → schwer).

@@ -159,9 +159,19 @@
       // Vorlesen: Der Host schickt fertiges Audio – der Screen spielt es ab.
       if (payload.e === 'speak' && isScreenPage()) {
         var speakData = args[0] || {};
+        if (window.__nipSpeakAudio) {
+          try { window.__nipSpeakAudio.pause(); } catch (e) { }
+          window.__nipSpeakAudio = null;
+        }
         if (speakData.url) {
           try {
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nip) {
+              window.webkit.messageHandlers.nip.postMessage({ type: 'speakStop' });
+            }
+          } catch (e) { }
+          try {
             var player = new Audio(String(speakData.url));
+            window.__nipSpeakAudio = player;
             player.play().catch(function () { /* Autoplay blockiert */ });
           } catch (error) { }
         } else {
@@ -237,6 +247,8 @@
 
       // Antwort schon vorhanden: Feld schütteln und Hinweis zeigen.
       if (payload.e === 'answerDuplicate') {
+        bloop();
+        haptic('warning');
         restoreOwnAnswer();
         shakeAnswerField(args[0]);
         return;
@@ -298,7 +310,17 @@
         if (freshName) {
           try { localStorage.setItem('np_playerName', freshName); } catch (e) { }
           ownName = freshName;
+          var nameInput = document.getElementById('playerName');
+          if (nameInput) { nameInput.value = freshName; }
+          var headerSpan = document.getElementById('playerNameInHeader');
+          if (headerSpan) { headerSpan.textContent = '(' + freshName + ')'; }
+          try {
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nip) {
+              window.webkit.messageHandlers.nip.postMessage({ type: 'playerName', name: freshName });
+            }
+          } catch (e) { }
           showToast('Dein neuer Name: ' + freshName);
+          if (activeSocket) { activeSocket._fire('nameChanged', freshName); }
         }
         return;
       }
@@ -824,6 +846,8 @@
 
   function handleVoteRejected(message) {
     ensureToastStyle();
+    bloop();
+    haptic('warning');
 
     var waiting = document.getElementById('waitingMessage');
     if (waiting) { waiting.style.display = 'none'; }
@@ -962,8 +986,34 @@
     osc.stop(t0 + duration + 0.05);
   }
 
-  function plop() { blip(420, 0.12, 'sine', 0.12); }
-  function ding() { blip(880, 0.28, 'triangle', 0.16); setTimeout(function () { blip(1320, 0.3, 'sine', 0.1); }, 90); }
+  function haptic(kind) {
+    try {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nip) {
+        window.webkit.messageHandlers.nip.postMessage({ type: 'haptic', kind: kind });
+      }
+    } catch (e) { }
+  }
+
+  function bloop() {
+    var ctx = ensureAudio();
+    if (!ctx) { return; }
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    var t0 = ctx.currentTime;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(260, t0);
+    osc.frequency.exponentialRampToValueAtTime(165, t0 + 0.16);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.22);
+  }
+
+  function plop() { blip(420, 0.12, 'sine', 0.12); haptic('light'); }
+  function ding() { blip(880, 0.28, 'triangle', 0.16); setTimeout(function () { blip(1320, 0.3, 'sine', 0.1); }, 90); haptic('success'); }
 
   function styles() {
     if (document.getElementById('nip-player-fx')) { return; }
@@ -973,7 +1023,9 @@
       '@keyframes nipFly{0%{opacity:0;transform:translateY(30px) scale(.7)}25%{opacity:1;transform:translateY(0) scale(1.15)}',
       '100%{opacity:0;transform:translateY(-120px) scale(1)}}',
       '.nip-flying{position:fixed;z-index:2147483200;font:900 32px -apple-system,system-ui,sans-serif;',
-      'color:#8ef0a4;text-shadow:0 4px 18px rgba(0,0,0,.55);pointer-events:none;animation:nipFly 1.5s ease-out forwards}'
+      'color:#8ef0a4;text-shadow:0 4px 18px rgba(0,0,0,.55);pointer-events:none;animation:nipFly 1.5s ease-out forwards}',
+      'button,.voting-option{transition:transform .12s cubic-bezier(.2,.9,.2,1) !important;}',
+      'button:active,.voting-option:active{transform:scale(0.96) !important;}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -999,10 +1051,11 @@
     setTimeout(function () { el.remove(); }, 1600);
   }
 
-  // Plop beim Absenden
+  // Plop beim Absenden & leichtes Haptic bei Abstimmung
   Socket.prototype.emit = (function (original) {
     return function (event, ...args) {
       if (event === 'submitAnswer') { plop(); }
+      if (event === 'submitVote') { haptic('light'); }
       return original.call(this, event, ...args);
     };
   })(Socket.prototype.emit);
@@ -1107,6 +1160,7 @@
   }
 
   function wire() {
+    styles();
     var join = document.getElementById('joinGameBtn');
     if (join && !join.dataset.nipWired) {
       join.dataset.nipWired = '1';

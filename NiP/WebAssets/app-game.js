@@ -588,7 +588,6 @@ function populateVoices() {
             const map = [
                 ['readQuestionDeBtn', 'de-DE', 'DE'],
                 ['readQuestionEnBtn', 'en-US', 'EN'],
-                ['readQuestionLtBtn', 'lt-LT', 'LT'],
                 ['readQuestionElBtn', 'el-GR', 'EL'],
                 ['readQuestionHuBtn', 'hu-HU', 'HU'],
                 ['readQuestionJaBtn', 'ja-JP', 'JA'],

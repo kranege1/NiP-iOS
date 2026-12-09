@@ -25,6 +25,7 @@ enum MobileTheme {
     body {
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
         -webkit-font-smoothing: antialiased;
+        background-attachment: scroll !important;
         padding: 16px !important;
     }
 
@@ -285,6 +286,15 @@ enum MobileTheme {
         display: block !important;
     }
 
+    #answerInput,
+    input[type="text"],
+    textarea {
+        caret-color: #FF9F0A !important;
+        -webkit-user-select: text !important;
+        user-select: text !important;
+        touch-action: manipulation !important;
+    }
+
     #answerInput {
         font-size: 17px !important;
         line-height: 1.35 !important;
@@ -489,18 +499,21 @@ enum MobileTheme {
         overflow-wrap: anywhere;
     }
 
-    /* Der Spielername steht jetzt in der nativen Leiste. */
-    #playerNameInHeader { display: none !important; }
+    /* Der Spielername steht in der nativen App in der Navigationsleiste (im Browser bleibt er sichtbar). */
+    body.nip-native-app #playerNameInHeader { display: none !important; }
 
     /* Sekundärtexte lesbar halten */
     #questionAreaLabel { color: rgba(255, 255, 255, 0.75) !important; }
     """
 
-    /// Injiziert das Theme nach dem Laden der Seite.
-    static var userScript: WKUserScript {
+    /// Injiziert das Theme nach dem Laden der Seite (sowohl nativ als auch im Browser).
+    static var scriptSource: String {
         let literal = jsStringLiteral(css)
-        let source = """
+        return """
         (function () {
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nip && document.body) {
+                document.body.classList.add('nip-native-app');
+            }
             if (document.getElementById('nip-ios-theme')) { return; }
             var style = document.createElement('style');
             style.id = 'nip-ios-theme';
@@ -522,7 +535,10 @@ enum MobileTheme {
             });
         })();
         """
-        return WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+    }
+
+    static var userScript: WKUserScript {
+        WKUserScript(source: scriptSource, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
     }
 
     /// Ersetzt das Bot-Zahlenfeld durch einen Stepper (−/+).

@@ -469,6 +469,15 @@ socket.on('forceRename', async () => {
     updateAnsweredHeaderNames();
 });
 
+socket.on('nameChanged', (freshName) => {
+    if (!freshName) return;
+    const nameEl = document.getElementById('playerName');
+    if (nameEl) nameEl.value = freshName;
+    myPlayerName = freshName;
+    updateAnsweredHeaderNames();
+    saveStateSync();
+});
+
 socket.on('questionSent', (data) => {
     const question = typeof data === 'string' ? data : (data.question || '');
     const area = typeof data === 'object' ? (data.area || '') : '';
@@ -531,7 +540,6 @@ socket.on('questionSent', (data) => {
         
         document.getElementById('waitingMessage').style.display = 'none';
         document.getElementById('answerSection').style.display = 'block';
-        document.getElementById('answerInput').focus();
         updateGrokButtonVisibility(); // Update Grok button visibility when question arrives
     } else {
         document.getElementById('currentQuestionAdmin').innerHTML = `<span style="color:yellow; font-size:32px"><br>${effectiveQuestion}</span>`;

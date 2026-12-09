@@ -103,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const map = [
       ['readQuestionDeBtn', 'de-DE'],
       ['readQuestionEnBtn', 'en-US'],
-      ['readQuestionLtBtn', 'lt-LT'],
       ['readQuestionElBtn', 'el-GR'],
       ['readQuestionHuBtn', 'hu-HU'],
       ['readQuestionJaBtn', 'ja-JP'],
