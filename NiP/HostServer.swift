@@ -939,6 +939,15 @@ final class HostServer {
             return
         }
 
+        if file == "NiP_QR.png" || file == "qr-code.png" || file == "api/qr.png" {
+            let host = NetworkInfo.lanAddress() ?? "127.0.0.1"
+            let url = "http://\(host):\(port)"
+            if let png = QRCodeView.qrPNGData(for: url) {
+                respond(client, status: "200 OK", body: png, contentType: "image/png")
+                return
+            }
+        }
+
         if file == "mobile-theme.js" {
             respond(client, status: "200 OK",
                     body: Data(MobileTheme.scriptSource.utf8),
@@ -1646,6 +1655,17 @@ final class HostServer {
         }
     }
 
+    /// ACTIVITY ergibt erst ab 3 Mitspielern (inkl. Bots) Sinn, weil der Deutende
+    /// selbst nicht miträt/abstimmt. Bei weniger als 3 Spielern wird ACTIVITY übersprungen.
+    private func effectiveAreas(from requested: [String]) -> [String] {
+        let base = requested.isEmpty ? TermPool.areas : requested
+        guard gatingPlayers().count < 3 else { return base }
+        let filtered = base.filter { !$0.lowercased().contains("activity") }
+        if !filtered.isEmpty { return filtered }
+        let fallback = TermPool.areas.filter { !$0.lowercased().contains("activity") }
+        return fallback.isEmpty ? base : fallback
+    }
+
     /// Startet sofort eine neue Runde mit frischer Frage – auch ohne Automatik.
     private func sendFreshQuestion() {
         resetRoundState()
@@ -1653,7 +1673,7 @@ final class HostServer {
         activityCandidates = []
         activityQueue = []
 
-        let areas = autoAreas.isEmpty ? TermPool.areas : autoAreas
+        let areas = effectiveAreas(from: autoAreas)
         guard let term = TermPool.random(in: areas, excluding: autoUsed) else { return }
         autoUsed.insert(term.term)
 
@@ -2484,7 +2504,7 @@ final class HostServer {
         autoRound += 1
         ackPending = []
 
-        guard let term = TermPool.random(in: autoAreas, excluding: autoUsed) else {
+        guard let term = TermPool.random(in: effectiveAreas(from: autoAreas), excluding: autoUsed) else {
             autoFinish()
             return
         }

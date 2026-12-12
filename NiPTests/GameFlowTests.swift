@@ -506,4 +506,28 @@ final class GameFlowTests: XCTestCase {
         let script = String(decoding: themeData, as: UTF8.self)
         XCTAssertTrue(script.contains("nip-ios-theme"))
     }
+
+    func testDynamicQRCodeReturnsValidPNG() async throws {
+        let qrURL = URL(string: "NiP_QR.png", relativeTo: baseURL)!.absoluteURL
+        let (data, response) = try await session.data(from: qrURL)
+        let http = try XCTUnwrap(response as? HTTPURLResponse)
+        XCTAssertEqual(http.statusCode, 200)
+        XCTAssertEqual(http.value(forHTTPHeaderField: "Content-Type"), "image/png")
+        XCTAssertGreaterThan(data.count, 100)
+        XCTAssertEqual([UInt8](data.prefix(4)), [0x89, 0x50, 0x4E, 0x47])
+    }
+
+    func testActivityIsSkippedWhenFewerThanThreePlayers() async throws {
+        let screen = try await connectScreen()
+        _ = try await connectPlayer(name: "*Hias", id: "h-2p")
+        _ = try await connectPlayer(name: "Max", id: "w-2p")
+
+        let cursor = screen.eventCount
+        _ = try await getJSON("api/autoplay/start?areas=ACTIVITY&rounds=1")
+
+        let (qEvent, _) = try await screen.waitForEvent("questionSent", from: cursor)
+        let area = qEvent.firstDict?["area"] as? String ?? ""
+        XCTAssertFalse(area.lowercased().contains("activity"), "ACTIVITY darf bei nur 2 Spielern nicht gestartet werden")
+        XCTAssertTrue(qEvent.firstDict?["activityPlayer"] is NSNull || qEvent.firstDict?["activityPlayer"] == nil)
+    }
 }

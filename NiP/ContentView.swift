@@ -514,6 +514,7 @@ struct DiscoveryView: View {
     var onChangeRole: (() -> Void)?
     @State private var showPermissionHint = false
     @State private var connectingTo: String?
+    @State private var autoConnectTask: Task<Void, Never>?
 
     /// UI-Test: -autoSelectHost YES wählt den ersten Treffer automatisch.
     private let autoSelect = UserDefaults.standard.bool(forKey: "autoSelectHost")
@@ -532,8 +533,10 @@ struct DiscoveryView: View {
                     ForEach(browser.hosts) { host in
                         Button {
                             guard connectingTo == nil else { return }
-                            withAnimation(.easeOut(duration: 0.18)) { connectingTo = host.id }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                            autoConnectTask?.cancel()
+                            connectingTo = host.id
+                            DispatchQueue.main.async {
+                                browser.stop()
                                 onSelect(host.url)
                             }
                         } label: {
@@ -576,12 +579,28 @@ struct DiscoveryView: View {
                 showPermissionHint = true
             }
         }
-        .onDisappear { browser.stop() }
+        .onDisappear {
+            autoConnectTask?.cancel()
+            browser.stop()
+        }
         .refreshable { browser.stop(); browser.start() }
         .onChange(of: browser.hosts) { _, hosts in
+            guard connectingTo == nil else { return }
             if autoSelect, let first = hosts.first {
+                connectingTo = first.id
                 browser.stop()
                 onSelect(first.url)
+                return
+            }
+            autoConnectTask?.cancel()
+            guard hosts.count == 1, let only = hosts.first else { return }
+            autoConnectTask = Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                guard !Task.isCancelled, connectingTo == nil,
+                      browser.hosts.count == 1, let target = browser.hosts.first else { return }
+                connectingTo = target.id
+                browser.stop()
+                onSelect(target.url)
             }
         }
     }
@@ -643,10 +662,10 @@ struct RolePickerView: View {
                     ForEach(AppRole.allCases) { role in
                         Button {
                             guard !isSwitching else { return }
-                            withAnimation(.easeOut(duration: 0.18)) { selectedRole = role }
+                            selectedRole = role
                             isSwitching = true
-                            // Kurz Feedback zeigen, dann Rolle wechseln.
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                            // Spinner sofort rendern, dann direkt zur Rolle wechseln.
+                            DispatchQueue.main.async {
                                 settings.changeRole(to: role)
                             }
                         } label: { roleRow(role) }

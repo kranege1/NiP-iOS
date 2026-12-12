@@ -117,7 +117,11 @@ struct QRCodeView: View {
         return result
     }
 
-    private static func qrImage(for string: String) -> UIImage? {
+    nonisolated static func qrPNGData(for string: String) -> Data? {
+        qrImage(for: string)?.pngData()
+    }
+
+    private nonisolated static func qrImage(for string: String) -> UIImage? {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(string.utf8)
         filter.correctionLevel = "M"
